@@ -4,17 +4,18 @@ const $=id=>document.getElementById(id), menu=$('menu'), hud=$('hud');
 let screen='hub', sel='warrior', tab=null, last=0;
 const fmt=s=>`${s/60|0}:${String(s%60|0).padStart(2,'0')}`;
 const tags=t=>t.map(x=>`<i class="tag" style="--c:${TAG_COLORS[x]}">${x}</i>`).join('');
-function show(html,cls=''){menu.innerHTML=`<div class="panel ${cls}">${html}</div>`;menu.hidden=false;for(const el of menu.querySelectorAll('[data-spr]')){const s=SPR[el.dataset.spr][0],c=el.getContext('2d');c.clearRect(0,0,el.width,el.height);c.drawImage(s.s,0,0,el.width,el.height)}}
+function show(html,cls=''){menu.innerHTML=`<div class="panel ${cls}">${html}</div>`;menu.hidden=false;for(const el of menu.querySelectorAll('[data-spr]')){const s=SPR[el.dataset.spr][0],c=el.getContext('2d');c.clearRect(0,0,el.width,el.height);c.imageSmoothingEnabled=false;c.drawImage(s.s,0,0,el.width,el.height)}}
 const hide=()=>{menu.hidden=true};
 
 function hub(){
   screen='hub';G=null;hud.hidden=true;
   const C=CLASSES[sel],m=meta(sel),h=heroUnlocked(sel);
   show(`<h1>DUSKMARCH</h1><p class="sub">Hold the march until the Lord of Dusk falls.</p>
-  <div class="classes">${Object.entries(CLASSES).map(([k,c])=>`<button class="cls ${k===sel?'on':''}" data-a="sel" data-v="${k}" style="--c:${c.color}"><canvas width="160" height="208" data-spr="${k}${heroUnlocked(k)?'+':''}"></canvas><b>${c.name}</b><small>${heroUnlocked(k)?'★ '+c.prestige.name:'Best '+fmt(meta(k).best)}</small></button>`).join('')}</div>
-  <p class="soon">Coming next: ${COMING_SOON.join(' · ')}</p>
-  <div class="box"><b style="color:${C.color}">${C.name}</b> ${C.blurb}<br><span class="dim">Starts with ${ABILITIES[C.start].name}.</span><br>
-  <b style="color:${C.prestige.color}">Hero class: ${C.prestige.name}</b> ${h?'Unlocked. Ascend at level 12.':'Reach level 12 and slay a boss in one run to unlock.'}<br><span class="dim">${C.prestige.desc}</span></div>
+  <div class="classes">${Object.entries(CLASSES).map(([k,c])=>`<button class="cls ${k===sel?'on':''}" data-a="sel" data-v="${k}" style="--c:${c.color}"><canvas width="160" height="208" data-spr="${k}${heroUnlocked(k)?'+':''}"></canvas><b>${c.name}</b><small>Lv ${meta(k).level}${heroUnlocked(k)?' ★':''}</small></button>`).join('')}</div>
+  <div class="box"><b style="color:${C.color}">${C.name}</b> ${C.blurb}<br><span class="dim">Starts with ${ABILITIES[C.start].name}.</span>
+  <div class="cbar"><div style="width:${m.level>=MAX_CL?100:100*m.xp/clNeed(m.level)}%"></div></div>
+  <small>Class level ${m.level} · ${m.level>=MAX_CL?'max':Math.floor(m.xp)+' / '+clNeed(m.level)+' XP'}${nextPerk(m.level)?`<br>Level ${nextPerk(m.level)[0]}: ${nextPerk(m.level)[1]}`:''}</small><br>
+  <b style="color:${C.prestige.color}">Hero class: ${C.prestige.name}</b> ${h?'Unlocked. Ascend at run level 12.':'Reach class level 8 and slay a boss to unlock.'}<br><span class="dim">${C.prestige.desc}</span></div>
   <button class="big" data-a="start">Begin the March</button>
   <div class="row"><button data-a="talents">Talents (${m.points} pts)</button><button data-a="vault">Vault (${SAVE.embers} 🔥)</button></div>
   <div class="row"><button data-a="help">How to play</button><button data-a="sandbox">Sandbox: ${SAVE.sandbox?'ON':'off'}</button><button data-a="mute">Sound: ${SAVE.mute?'off':'on'}</button></div>`);
@@ -26,10 +27,10 @@ function talents(inRun){
   if(!trees[tab])tab=Object.keys(trees)[0];
   const tree=trees[tab];
   const pts=inRun?G.tempPoints:m.points;
-  show(`<h2>${CLASSES[cls].name} talents</h2><p class="sub">${pts} ${inRun?'run-only':'permanent'} point${pts===1?'':'s'}. Each tier needs 2 more points spent above it.</p>
+  show(`<h2>${CLASSES[cls].name} talents</h2><p class="sub">${pts} ${inRun?'run-only':'permanent'} point${pts===1?'':'s'}. 1 point per class level. Each tier needs 3 more points above it.</p>
   <div class="tabs">${Object.keys(trees).map(n=>`<button class="${n===tab?'on':''}" data-a="tab" data-v="${n}">${n} <small>${trees[n].reduce((s,x)=>s+rankOf(cls,x[0],temp),0)}</small></button>`).join('')}</div>
-  <div class="tree">${[1,2,3,4,5].map(t=>{const ns=tree.filter(n=>n[1]===t);return ns.length?`<div class="tier">${ns.map(n=>{const [id,,name,max,stats,req,desc]=n,r=rankOf(cls,id,temp),ok=pts>0&&canLearn(cls,tree,n,temp);
-    return `<button class="node ${r?'has':''} ${ok?'ok':''}" data-a="learn" data-v="${id}" ${ok?'':'aria-disabled="true"'}><b>${name}</b><em>${r}/${max}</em><span>${desc||describe(stats)+' per rank'}</span>${req?`<small>Requires ${tree.find(x=>x[0]===req)[2]}</small>`:''}</button>`}).join('')}</div>`:''}).join('')}</div>
+  <div class="tree">${[1,2,3,4,5,6,7].map(t=>{const ns=tree.filter(n=>n[1]===t);return ns.length?`<div class="tier">${ns.map(n=>{const [id,,name,max,stats,req,desc]=n,r=rankOf(cls,id,temp),ok=pts>0&&canLearn(cls,tree,n,temp);
+    const key=n[7];return `<button class="node ${key?'key':''} ${r?'has':''} ${ok?'ok':''}" data-a="learn" data-v="${id}" ${ok?'':'aria-disabled="true"'}>${key?'<i>KEYSTONE</i>':''}<b>${name}</b><em>${r}/${max}</em>${key?`<strong>${key.text}</strong>`:''}<span>${desc||describe(stats)+(max>1?' per rank':'')}</span>${req?`<small>Requires ${tree.find(x=>x[0]===req)[2]}</small>`:''}</button>`}).join('')}</div>`:''}).join('')}</div>
   <div class="row">${inRun?'<button class="big" data-a="resume">Back to battle</button>':'<button data-a="respec">Reset (free)</button><button class="big" data-a="hub">Done</button>'}</div>`,'wide');
 }
 function vault(){
@@ -37,7 +38,7 @@ function vault(){
   show(`<h2>The Vault</h2><p class="sub">${SAVE.embers} embers. Upgrades apply to every class.</p><div class="tier col">${Object.entries(VAULT).map(([k,v])=>{const n=SAVE.vault[k]||0,cost=v.cost*(n+1);
   return `<button class="node ${n?'has':''} ${n<v.max&&SAVE.embers>=cost?'ok':''}" data-a="buy" data-v="${k}"><b>${v.name}</b><em>${n}/${v.max}</em><span>${v.desc} per rank</span><small>${n<v.max?cost+' embers':'Maxed'}</small></button>`}).join('')}</div><button class="big" data-a="hub">Done</button>`);
 }
-function help(){show(`<h2>How to play</h2><ul><li><b>Move</b> with WASD or arrows. On touch screens, drag anywhere.</li><li>Abilities <b>cast themselves</b>. Collect gems to level.</li><li>Max an ability (rank 5) while holding its partner relic to <b>evolve</b> it.</li><li>Tags on abilities and relics add up to <b>synergies</b>.</li><li>Level 12 with a boss slain unlocks your <b>hero class</b>.</li><li><b>Sandbox</b> unlocks hero classes for testing.</li><li>Esc or ⏸ pauses. Keys 1–3 pick cards.</li></ul><button class="big" data-a="hub">Back</button>`)}
+function help(){show(`<h2>How to play</h2><ul><li><b>Move</b> with WASD or arrows. On touch screens, drag anywhere.</li><li>Abilities <b>cast themselves</b>. Collect gems to level.</li><li>Max an ability (rank 5) while holding its partner relic to <b>evolve</b> it.</li><li>Tags on abilities and relics add up to <b>synergies</b>.</li><li>Every run earns <b>class XP</b>. Each class level gives a talent point and unlocks perks and skills.</li><li>Class level 8 plus a boss kill unlocks your <b>hero class</b>.</li><li><b>Sandbox</b> unlocks hero classes for testing.</li><li>Esc or ⏸ pauses. Keys 1–3 pick cards.</li></ul><button class="big" data-a="hub">Back</button>`)}
 
 let cards=[],banishMode=false,openedAt=0;
 function levelUp(chest){
@@ -50,7 +51,7 @@ function drawLevel(){
 }
 function offerAscend(){
   screen='ascend';G.offeredAscend=G.level;const C=CLASSES[G.p.cls],Pr=C.prestige;
-  show(`<h2 style="color:${Pr.color}">Ascension</h2><canvas class="portrait" width="160" height="208" data-spr="${G.p.cls}+"></canvas><p><b>Become a ${Pr.name}.</b> ${Pr.desc}</p><div class="box">${describe(Object.fromEntries(Object.entries(Pr.stats).filter(([k])=>!k.startsWith('f_'))))}<br>${Pr.stats.f_shards?'Kills gather soul shards that add damage.<br>':''}Gain <b>${ABILITIES[Pr.grant].name}</b> and new hero cards and talents.<br>${Object.values(Pr.asc).join(' · ')}</div><button class="big" data-a="ascend">Ascend</button><button data-a="later">Not yet</button>`);
+  show(`<h2 style="color:${Pr.color}">Ascension</h2><canvas class="portrait" width="160" height="208" data-spr="${G.p.cls}+"></canvas><p><b>Become a ${Pr.name}.</b> ${Pr.desc}</p><div class="box">${describe(Pr.stats)}<br>Gain <b>${ABILITIES[Pr.grant].name}</b> and new hero cards and talents.<br>${Object.values(Pr.asc).join(' · ')}</div><button class="big" data-a="ascend">Ascend</button><button data-a="later">Not yet</button>`);
 }
 function pause(){
   screen='pause';
@@ -61,7 +62,7 @@ function pause(){
 }
 function over(){
   screen='over';const r=endRun();
-  show(`<h2>${G.won?'Victory!':'You have fallen'}</h2><p class="sub">${fmt(G.t)} · Level ${G.level} · ${G.kills} slain · ${G.bossDown} boss${G.bossDown===1?'':'es'}</p><div class="box">+${r.pts} permanent talent points<br>+${r.embers} embers</div><button class="big" data-a="start">March again</button><button data-a="hub">Return to camp</button>`);
+  show(`<h2>${G.won?'Victory!':'You have fallen'}</h2><p class="sub">${fmt(G.t)} · Level ${G.level} · ${G.kills} slain · ${G.bossDown} boss${G.bossDown===1?'':'es'}</p><div class="box"><b>+${r.cxp} ${CLASSES[G.p.cls].name} XP</b><br>${r.pts?`Class level ${r.from} → ${meta(G.p.cls).level}: +${r.pts} talent point${r.pts>1?'s':''}<br>`:''}${r.hero?`<b>${CLASSES[G.p.cls].prestige.name} unlocked!</b><br>`:''}+${r.embers} embers</div><button class="big" data-a="start">March again</button><button data-a="hub">Return to camp</button>`);
 }
 function resume(){screen='run';hide();last=performance.now();resetInput()}
 
@@ -114,6 +115,9 @@ addEventListener('keydown',e=>{
   if(screen==='cards'&&/^Digit[123]$/.test(e.code)){const b=menu.querySelectorAll('.card')[e.code.slice(5)-1];if(b)b.click()}
   if(screen==='run'&&e.code.startsWith('Arrow'))e.preventDefault();
 });
+addEventListener('keydown',e=>{const m=/^Digit([1-5])$/.exec(e.code);if(m&&screen==='run'&&shift([null,...Object.keys(FORMS)][m[1]-1]))hudUpdate()});
+$('forms').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&screen==='run'&&shift(b.dataset.f||null))hudUpdate();e.preventDefault()});
+$('forms').innerHTML=[['','🧝','Caster'],...Object.entries(FORMS).map(([k,f])=>[k,f.icon,f.name])].map(([k,i,n])=>`<button data-f="${k}">${i}<small>${n}</small></button>`).join('');
 addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{if(screen==='run')pause();resetInput()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&screen==='run')pause()});
@@ -139,10 +143,12 @@ function sfx(f,d){if(SAVE.mute)return;try{ac=ac||new AudioContext();const o=ac.c
 let hudT=0;
 function hudUpdate(){
   const P=G.p;
+  const dr=P.cls==='druid';$('forms').hidden=!dr;$('hud').classList.toggle('shifter',dr);
+  if(dr)for(const b of $('forms').children)b.classList.toggle('on',b.dataset.f===(P.form||''));
   $('xpfill').style.width=100*G.xp/G.need+'%';
   $('hpfill').style.width=100*P.hp/P.max+'%';
   $('hptext').textContent=`${Math.ceil(P.hp)} / ${P.max}`;
-  $('lvl').textContent=`Lv ${G.level}`;$('time').textContent=fmt(G.t);$('kills').textContent=`☠ ${G.kills}`;
+  $('lvl').textContent=`Lv ${G.level}`;$('hptext').textContent+=G.barrier>0?` (+${Math.ceil(G.barrier)})`:'';$('time').textContent=fmt(G.t);$('kills').textContent=`☠ ${G.kills}`;
   $('icons').innerHTML=Object.entries(G.abil).map(([k,a])=>`<span class="${a.evo?'evo':''}">${ABILITIES[k].icon}<b>${a.evo?'★':a.rank}</b></span>`).join('');
   $('synline').innerHTML=Object.entries(Object.fromEntries(G.syn.map(([t,n])=>[t,n]))).map(([t,n])=>`<i class="tag" style="--c:${TAG_COLORS[t]}">${t} ${n}</i>`).join('')+(P.hero&&st('f_shards')?` <i class="tag" style="--c:#3fe0bd">Souls ${Math.min(G.shards,200)}</i>`:'');
   const boss=G.enemies.find(e=>e.boss);

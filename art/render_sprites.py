@@ -386,7 +386,84 @@ def props():
              box((0, 24, 4.4), (5, 1.4, .8), '#3a3c4a', round=.4), ball((0, 1, 8), (14, 3, 9), '#4a3a28'), ball((9, 3, 9), (5, 3, 4), '#3f7a3a')]
     return [tree(), rock, ruin, shroom, brazier, grave]
 
+def adventurer(p, main, trim, dark, head, gear, robe=False, metal=False):
+    """Shared body for the later classes; head and gear make each one distinct."""
+    bob = [0, 1.2, 0, 1.2][p]; sway = [0, 2, 0, -2][p]; mat = 'metal' if metal else 'cloth'
+    o = legs(p, 5, 15, dark, LEATHER, 4)
+    m = [box((0, 26, 0), (10, 10, 6.5), main, mat, 5), box((0, 16.5, 0), (10, 2.4, 7), LEATHER, round=2), ball((0, 16.5, 7.4), 2.6, trim, 'metal'),
+         box((sway * .4, 23, -8.5), (11, 14, 1.6), dark, round=1.4), ball((0, 43, 0), 9.4, SKIN),
+         ball((-3.4, 43, 8.6), 1.4, DARK, 'gloss'), ball((3.4, 43, 8.6), 1.4, DARK, 'gloss')]
+    if robe: m.append(limb((sway * .6, 7, 0), (0, 22, 0), 12, 8.5, main))
+    for s in (-1, 1):
+        m += [ball((s * 12.5, 33, 0), (6.5, 5.5, 6.5), trim, 'metal'), limb((s * 13, 31, 0), (s * 17, 20, 4), 3.8, 3.2, main, mat), ball((s * 17.5, 18, 5), 3.5, SKIN)]
+    return o + shift(m + head + gear, bob)
+
+def paladin(p):
+    head = [ball((0, 49, -1), (10.8, 8, 10.6), '#d9c27a', 'metal'), box((0, 55, 0), (1.6, 6, 8), '#fff1b0', 'metal'), ball((0, 39, 6), (7, 4.5, 4.5), '#c98a3a')]
+    gear = [limb((19, 8, 6), (19, 38, 6), 1.8, 1.8, LEATHER), box((19, 43, 6), (9, 6, 5), '#f0d070', 'metal', 2), ball((19, 43, 11.5), 2.4, '#fff3a0', 'glow'),
+            box((-19, 23, 10), (8.5, 12, 2), '#e8e4f0', 'metal', 2), box((-19, 24, 12.4), (1.6, 8, .6), GOLD, 'metal', .4), box((-19, 26, 12.4), (5.5, 1.6, .6), GOLD, 'metal', .4)]
+    return adventurer(p, '#c9ced9', GOLD, '#5a4a70', head, gear, metal=True)
+
+def hunter(p):
+    head = [ball((0, 49, -2), (11, 8.5, 11), '#3f6a2c'), limb((0, 54, -4), (-2, 60, -12), 5, .6, '#3f6a2c'), ball((0, 39, 5), (6.5, 4, 5), '#5a3a1e')]
+    gear = [limb((19, 20, 6), (24, 34, 6), 1.6, 1.4, '#a06a2a'), limb((24, 34, 6), (17, 50, 6), 1.4, .8, '#a06a2a'), limb((19, 20, 6), (24, 8, 6), 1.6, .8, '#a06a2a'),
+            limb((17, 50, 6), (24, 8, 6), .5, .5, '#e8e4d0'), limb((-9, 24, -8), (-14, 44, -8), 4, 4, LEATHER), ball((-14.5, 47, -8), 3, '#d84a3a')]
+    return adventurer(p, '#4f7f34', '#a8823a', '#33452a', head, gear)
+
+def rogue(p):
+    head = [ball((0, 48, -1.5), (11.2, 10, 10.6), '#3a3e52'), limb((0, 54, -3), (1, 58, -10), 5, .8, '#3a3e52'), ball((0, 39.5, 5), (8, 4.4, 5.6), '#7a2838')]
+    gear = []
+    for s in (-1, 1):
+        gear += [limb((s * 18, 19, 7), (s * 21, 22, 8), 1.5, 1.5, LEATHER), limb((s * 21, 22, 8), (s * 27, 36, 8), 2.6, .3, '#d8e4f6', 'metal')]
+    return adventurer(p, '#454a62', '#8a90a8', '#262838', head, gear)
+
+def priest(p):
+    head = [ball((0, 48, -2), (11.4, 10, 10.4), '#f0ece0'), ball((0, 57, 0), (10, 1.5, 10), GOLD, 'metal'), ball((0, 63, -2), 2.4, '#fff3a0', 'glow')]
+    gear = [box((0, 20, 10), (3, 13, 1.4), GOLD, 'metal', 1), limb((19, 3, 6), (19, 52, 6), 1.6, 1.6, '#c9b26a', 'metal'), ball((19, 58, 6), 4.4, '#fff3a0', 'glow'),
+            box((19, 58, 6), (8, 1.1, 1.1), GOLD, 'metal', .5), box((19, 58, 6), (1.1, 8, 1.1), GOLD, 'metal', .5)]
+    return adventurer(p, '#e6e2ee', GOLD, '#8a7ab0', head, gear, robe=True)
+
+def shaman(p):
+    head = [ball((0, 50, -1), (10.5, 6, 10), '#6a4a30'), limb((-7, 52, 0), (-16, 62, -1), 3, .5, BONE, 'gloss'), limb((7, 52, 0), (16, 62, -1), 3, .5, BONE, 'gloss'),
+            ball((0, 39, 5.5), (7, 5, 4.5), '#d8d4c8'), ball((0, 51, 9), 2.4, '#5ff0ff', 'glow')]
+    gear = [limb((19, 3, 6), (19, 50, 6), 2, 2, '#6a4424'), ball((19, 54, 6), (5, 6, 5), '#8a6a44'), ball((19, 54, 10.6), 2, '#5ff0ff', 'glow'),
+            limb((19, 60, 6), (24, 68, 6), 1.6, .4, '#d84a3a'), ball((-19, 20, 8), 4, '#5ff0ff', 'glow'), ball((0, 24, 7), 2.8, BONE)]
+    return adventurer(p, '#2c7488', '#b08a4a', '#27404a', head, gear)
+
+def druid(p):
+    head = [ball((0, 49, -2), (10.8, 7.5, 10.4), '#5a7a2a'), ball((0, 39, 5.5), (8, 6, 5), '#7a4a22')]
+    for s in (-1, 1):
+        head += [limb((s * 6, 52, 0), (s * 14, 62, -2), 2.4, 1.6, '#c9b48a'), limb((s * 14, 62, -2), (s * 13, 70, -2), 1.5, .4, '#c9b48a'), limb((s * 12, 59, -1), (s * 21, 62, -2), 1.4, .3, '#c9b48a')]
+    gear = [limb((19, 3, 6), (18, 30, 6), 2.2, 1.8, '#5a3c20'), limb((18, 30, 6), (20, 52, 6), 1.8, 1.6, '#5a3c20'), ball((20, 56, 6), 5, '#6fd04a'), ball((20, 56, 10.4), 2.2, '#c8ff8a', 'glow')]
+    return adventurer(p, '#9a5f28', '#6a8a3a', '#4a3a22', head, gear, robe=True)
+
+def wolf(p):
+    fur, dk = '#6d6f84', '#3f4052'; s = [0, 5, 0, -5][p]; bob = [0, 1.5, 0, 1.5][p]
+    m = [limb((-10, 17, 0), (7, 19, 0), 8.5, 10, fur), ball((13, 28, 2), (8, 7.5, 8), fur), limb((15, 27, 6), (24, 24, 11), 4.2, 2.6, dk), ball((25, 24, 12), 2, DARK),
+         limb((-12, 20, -2), (-25, 28, -4), 4.5, 1.2, dk), ball((14, 29, 9), 1.5, '#ffd21f', 'glow'), ball((18.5, 30, 6), 1.5, '#ffd21f', 'glow')]
+    for x in (8, 16): m.append(limb((x, 33, 1), (x - 1, 41, 0), 3, .3, dk))
+    for x, z, ph in ((-10, -5, 1), (-8, 6, -1), (7, -5, -1), (9, 6, 1)):
+        m.append(limb((x, 14, z), (x + s * ph * .7, 2, z + 1), 3.4, 2.4, dk))
+    return shift(m, bob)
+
+def totem(p):
+    wood, dk = '#8a5a30', '#4a2e18'; g = '#ffd040' if p % 2 else '#ffb020'
+    m = [box((0, 12, 0), (8, 12, 7), wood, round=3), box((0, 33, 0), (9, 9, 8), dk, round=3), box((0, 50, 0), (7, 8, 6.5), wood, round=3), ball((0, 63, 0), 5, g, 'glow'),
+         box((0, 42, 0), (14, 2, 3), '#d84a3a', round=1), ball((-3.4, 35, 8), 2, g, 'glow'), ball((3.4, 35, 8), 2, g, 'glow'), box((0, 28.5, 8), (4.5, 1.4, 1), BONE, round=.6),
+         ball((-3, 15, 7), 1.6, DARK), ball((3, 15, 7), 1.6, DARK)]
+    return m
+
+def treant(p):
+    bark, leaf = '#6a4528', '#2f7a44'; sw = [0, 3, 0, -3][p]
+    m = [limb((0, 3, 0), (0, 36, 0), 9, 7, bark), ball((0, 52, -2), (17, 13, 13), leaf), ball((-12, 46, 2), 9, '#3f8f4a'), ball((12, 48, 0), 10, '#3f8f4a'),
+         ball((-3.4, 30, 8), 2, '#c8ff6a', 'glow'), ball((3.4, 30, 8), 2, '#c8ff6a', 'glow')]
+    for s in (-1, 1):
+        m += [limb((s * 6, 30, 0), (s * 20, 18 + s * sw, 6), 3.6, 4.4, bark), limb((s * 5, 6, 2), (s * 15, 1, 8), 4, 1.5, bark)]
+    return m
+
 HEROES = {'warrior': warrior, 'mage': mage, 'warlock': warlock}
+NEW = {'paladin': paladin, 'hunter': hunter, 'rogue': rogue, 'priest': priest, 'shaman': shaman, 'druid': druid}
+PETS = {'wolf': wolf, 'totem': totem, 'treant': treant}
 FOES = {'imp': imp, 'bat': bat, 'brute': brute, 'hexer': hexer, 'tick': tick, 'knight': knight}
 BOSS_NAMES = ['Grubmaw the Hungry', 'The Pale Matron', 'Vorlag, Lord of Dusk']
 
@@ -394,6 +471,10 @@ def jobs():
     for k in HEROES:
         for asc in (0, 1):
             for p in range(4): yield (k + ('+' if asc else ''), p, 'hero', k, asc, 80, 104, 2.6)
+    for k in NEW:
+        for p in range(4): yield (k, p, 'new', k, 0, 80, 104, 2.6)
+    for k in PETS:
+        for p in range(4): yield (k, p, 'pet', k, 0, 72, 90, 2.4)
     for k in FOES:
         for p in range(4): yield (k, p, 'foe', k, 0, 72, 90, 2.4)
     for i, n in enumerate(BOSS_NAMES):
@@ -446,6 +527,8 @@ def run(job):
     key, p, kind, ident, asc, w, h, scale = job
     turn = math.radians(24)
     if kind == 'hero': prims = yaw(HEROES[ident](p, asc), turn)
+    elif kind == 'new': prims = yaw(NEW[ident](p), turn)
+    elif kind == 'pet': prims = yaw(PETS[ident](p), turn if ident == 'wolf' else .15)
     elif kind == 'foe': prims = yaw(FOES[ident](p), turn if ident != 'bat' else .12)
     elif kind == 'boss': prims = yaw(boss(p, ident), math.radians(18))
     else: prims = props()[ident]
@@ -461,6 +544,9 @@ if __name__ == '__main__':
     for key, p, uri in results: art.setdefault(key, {})[p] = uri
     art = {k: [v[i] for i in sorted(v)] for k, v in art.items()}
     art['ground'] = [ground()]
+    if len(sys.argv) < 2:
+        from pixel import finish
+        art = finish(art, BOSS_NAMES)
     root = Path(__file__).resolve().parent.parent
     if len(sys.argv) > 1:   # preview sheet of first frames
         sheet = Image.new('RGBA', (1500, 1500), (52, 70, 47, 255)); x = y = rowh = 0

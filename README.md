@@ -9,7 +9,8 @@ Open `duskmarch.html` in a browser. Move with WASD or arrows; drag on touch scre
 Edit files in `src/`, then run `python3 build.py` to rebuild `duskmarch.html`.
 
 - `art/render_sprites.py`: original 3D character models, rendered into `src/assets.js` (needs numpy and Pillow)
-- `src/data.js`: classes, talents, abilities, relics, synergies, enemies
+- `art/pixel.py`: pixel-art pass; `art/custom/` holds the hero and companion images (the later ones are painted by `art/paint_heroes.py`)
+- `src/data.js`, `src/data2.js`, `src/data3.js` (talent keystones), `src/data4.js` (Shaman totems, Druid shapeshifting; keys 1-5 or the on-screen bar): classes, hero classes, talents, abilities, relics, synergies, enemies
 - `src/game.js`: combat, spawning, level-up cards
 - `src/render.js`: art and effects
 - `src/ui.js`: menus, input, game loop

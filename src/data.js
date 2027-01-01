@@ -106,7 +106,7 @@ const CLASSES = {
    asc:{cleave:'Cleave strikes twice',axe:'Axes +50% bleed',headsman:'Drops an extra blade'},
    tree:[['h1',1,'Way of the Blade',3,{critDmg:.2}],['h2',2,'Phantom Legion',3,{dmg_Summon:.2}],['h3',2,'Flowing Steel',3,{haste:.05}],['h4',3,'Thousand Cuts',1,{f_echo:.2},'h3','20% chance to attack twice'],['h5',4,'Sword Saint',1,{dmg:.3,proj:1},'h4','+30% damage, +1 projectile']]}},
 
- mage:{name:'Mage',color:'#4a8fe7',hp:90,speed:150,start:'firebolt',sig:{area:.05},blurb:'Fragile caster. Burn, freeze and chain reactions.',
+ mage:{name:'Mage',color:'#4a8fe7',hp:90,speed:150,start:'firebolt',sig:{area:.05,barrier:18},blurb:'Fragile caster. Burn, freeze and chain reactions.',
   trees:{
    Pyre:[['a1',1,'Kindling',5,{dmg_Fire:.06}],['a2',2,'Wildfire',1,{f_burnSpread:1},null,'Burns spread when a burning foe dies'],['a3',2,'Critical Mass',3,{crit:.03}],['a4',3,'Lingering Flame',3,{dur:.12},'a1'],['a5',4,'Conflagrate',3,{critDmg:.18},'a3'],['a6',5,'Thermal Shock',1,{f_thermal:.6},'a4','Frost hits on burning foes deal +60%']],
    Rime:[['f1',1,'Cold Snap',5,{dmg_Frost:.06}],['f2',2,'Brittle',3,{f_shatter:.08},null,'+crit chance against chilled foes'],['f3',2,'Reach of Winter',3,{area:.07}],['f4',3,'Ice Barrier',1,{f_block:.15},'f1','15% chance to block a hit'],['f5',4,'Piercing Cold',2,{pierce:1}],['f6',5,'Eternal Winter',1,{f_chillAll:1},'f2','Every hit chills']],
@@ -126,7 +126,6 @@ const CLASSES = {
    asc:{shadowbolt:'Bolts seek their targets',blight:'Blight curses 3 more foes',doom:'Sigils detonate twice as fast'},
    tree:[['h1',1,'Soulbound',3,{dmg_Shadow:.1}],['h2',2,'Grim Harvest',3,{execute:.04}],['h3',2,'Wraith Step',3,{speed:.05}],['h4',3,'Death Knell',1,{f_killNova:.2},'h2','Slain foes may burst'],['h5',4,'Lord of Souls',1,{f_shards:1,dmg:.2},'h4','Soul shards grow twice as strong']]}},
 };
-const COMING_SOON=['Paladin','Hunter','Rogue','Priest','Shaman','Druid'];
 
 /* Permanent upgrades bought with embers */
 const VAULT={

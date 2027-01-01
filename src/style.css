@@ -44,3 +44,7 @@ ul{text-align:left;padding-left:20px}
 .node{flex:1;max-width:320px;display:flex;flex-direction:column;align-items:center;opacity:.5;padding:8px}
 .node em{font-style:normal;font-weight:800;color:#ffd76a}.node span,.node small{font-size:12px}.node small{color:#a99fbc}
 .node.has{opacity:1;border-color:#ffd76a}.node.ok{opacity:1;border-color:#7dff8a}
+.cbar{height:7px;background:#0008;border-radius:4px;overflow:hidden;margin:6px 0 2px}.cbar div{height:100%;background:linear-gradient(90deg,#b06cff,#ffd76a)}
+.cls canvas{width:56px;height:73px}
+.node.key{border:2px solid #b47cff;background:linear-gradient(140deg,#33264d,#4a2f52);max-width:none;opacity:.75}.node.key i{font-style:normal;font-size:10px;font-weight:800;letter-spacing:2px;color:#d9b3ff}.node.key strong{font-size:14px;color:#fff}.node.key.has,.node.key.ok{opacity:1}.node.key.has{border-color:#ffd76a}.node.key.ok{border-color:#7dff8a}
+#forms{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:6px;pointer-events:auto}#forms[hidden]{display:none}#forms button{width:62px;height:58px;padding:2px;margin:0;font-size:22px;background:#140f1ecc;border:2px solid #6a5a86;border-radius:12px;color:#fff;touch-action:none}#forms small{display:block;font-size:9px}#forms .on{border-color:#ffd76a;background:#4a3a20}#hud.shifter #boss{bottom:calc(80px + env(safe-area-inset-bottom))}
