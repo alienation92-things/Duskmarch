@@ -30,3 +30,9 @@ difficulty modifiers and run resume. New code lives mostly in `src/ext.js` and `
 ## Balance test
 `python3 build.py && python3 tools/balance.py` plays bot runs for every class (needs Playwright with Chromium).
 Class numbers are in `src/data8.js`.
+
+## Depth systems
+Skill paths at rank 3, class fusions, a second hero class for each class, three gear slots with sets and boss
+legendaries, scrap and a forge, cursed altars, route choices between bosses, boss weaknesses and monster factions,
+camp buildings, recruitable companions with talents, class quest lines, Torment ranks and a bestiary.
+Data is in `src/data10.js`, logic in `src/ext2.js`.

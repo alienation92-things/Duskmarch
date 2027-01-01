@@ -7,5 +7,5 @@ const PRESSURE={hp:2.4,dmg:1.65};
 const ASCENDED={hp:1.8,dmg:1.35};
 const pressure=k=>(1+(PRESSURE[k]-1)*Math.min(1,(G?G.t:0)/300))*(G&&G.heroAt!==undefined?1+(ASCENDED[k]-1)*Math.min(1,(G.t-G.heroAt)/60):1);
 /* extra [damage, toughness] that applies only after ascending, on top of BAL */
-const HERO_BAL={warrior:[0.72,0.48],mage:[0.95,1.05],warlock:[1.25,1.3],paladin:[1.3,0.95],hunter:[1.35,1.45],rogue:[1.15,0.95],priest:[1.35,1.28],shaman:[0.88,0.88],druid:[1.02,1.05]};
+const HERO_BAL={warrior:[0.78,0.52],mage:[1.05,1.12],warlock:[1.3,1.42],paladin:[1.12,0.8],hunter:[1.35,1.45],rogue:[1.15,0.95],priest:[1.22,1.16],shaman:[0.88,0.88],druid:[1.08,1.15]};
 const heroBal=i=>G&&G.p.hero?HERO_BAL[G.p.cls][i]:1;

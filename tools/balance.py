@@ -8,7 +8,7 @@ from multiprocessing import Process,Queue
 from playwright.sync_api import sync_playwright
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JS="""([cls,prof,bal])=>{
-  screen='x';Object.assign(BAL,bal);if(window.PR)Object.assign(PRESSURE,window.PR);SAVE.cls={};SAVE.vault={};SAVE.pets={};SAVE.ach={};SAVE.sandbox=false;SAVE.mute=true;SAVE.pet='';SAVE.map=Math.random()<.5?'march':'waste';SAVE.diff=window.DF||'normal';SAVE.mode='story';SAVE.mods={};SAVE.second={};SAVE.legacy='';saveRun=()=>{};SAVE.map=['march','waste','marsh'][Math.random()*3|0];
+  screen='x';Object.assign(BAL,bal);if(window.PR)Object.assign(PRESSURE,window.PR);SAVE.cls={};SAVE.vault={};SAVE.pets={};SAVE.ach={};SAVE.sandbox=false;SAVE.mute=true;SAVE.pet='';SAVE.map=Math.random()<.5?'march':'waste';SAVE.diff=window.DF||'normal';SAVE.mode='story';SAVE.mods={};SAVE.second={};SAVE.legacy='';SAVE.camp={};SAVE.allies={};SAVE.ally='';SAVE.beast={};SAVE.qline={};saveRun=()=>{};SAVE.map=['march','waste','marsh'][Math.random()*3|0];
   const m=meta(cls);
   if(prof==='veteran'){m.level=30;m.bossKills=3;m.hero=true;m.talents={};let pts=32,got=true;const t=treesFor(cls,true);
     while(pts&&got){got=false;for(const n of Object.keys(t).sort(()=>Math.random()-.5))for(const x of t[n])if(pts&&canLearn(cls,t[n],x,null)){m.talents[x[0]]=(m.talents[x[0]]||0)+1;pts--;got=true;break}}
@@ -27,9 +27,9 @@ JS="""([cls,prof,bal])=>{
     if(cls==='druid'&&i%40===0){const close=near(G.p.x,G.p.y,110,12).length,f=G.p.hp<G.p.max*.4?'grove':close>=6?'bear':G.enemies.some(e=>e.boss)?'stag':G.level<8?null:'stag';if((G.p.form||null)!==f)shift(f)}
     update(.05,...bot());
     if(G.t>180)low=Math.min(low,Math.max(0,G.p.hp/G.p.max));
-    if(prof==='veteran'&&!G.p.hero&&G.level>=12)ascend();
+    if(prof==='veteran'&&!G.p.hero&&G.level>=12)choosePath(Math.random()<.5?1:0);
     while(G.pending>0){const k=drawCards();(k.find(q=>q.kind==='EVOLUTION')||k.find(q=>q.key[0]==='a')||k[0]).do();recalc();G.pending--}G.chest=0;
-    if(G.boon>0){G.boon--}G.story=[];G.shopOpen=0;
+    autoChoose();if(G.boon>0){G.boon--}G.story=[];G.shopOpen=0;
     if(G.ult>=100&&near(G.p.x,G.p.y,250).length>8)ultimate();if(G.soul>=2)spend(G.p.hp<G.p.max*.5?'heal':'fire');
   }
   return [Math.round(G.won?720:G.t),G.won?1:0,+low.toFixed(2)];

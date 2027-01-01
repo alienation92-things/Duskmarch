@@ -117,6 +117,7 @@ function render(){
     if(s.type==='chest'){shadow(s.x,s.y+10,18);glow(s.x,s.y,50,c,.7);poly(cx,'#6a4220',[s.x-18,s.y-10,s.x+18,s.y-10,s.x+18,s.y+12,s.x-18,s.y+12]);poly(cx,'#c8923a',[s.x-18,s.y-10,s.x-12,s.y-19,s.x+12,s.y-19,s.x+18,s.y-10]);poly(cx,c,[s.x-4,s.y-9,s.x+4,s.y-9,s.x+4,s.y+3,s.x-4,s.y+3])}
     else if(s.type==='ruin'){disc(s.x,s.y,R,c,.1);circle(s.x,s.y,R,c,2,.7);for(const [dx,h] of[[-30,34],[0,50],[30,26]]){shadow(s.x+dx,s.y+6,12);poly(cx,'#7d8796',[s.x+dx-8,s.y+6,s.x+dx-7,s.y+6-h,s.x+dx+3,s.y-h,s.x+dx+8,s.y+6])}
       if(s.hold){cx.strokeStyle='#fff';cx.lineWidth=5;cx.beginPath();cx.arc(s.x,s.y,R-8,-1.57,-1.57+TAU*s.hold/SITES.ruin.time);cx.stroke()}}
+    else if(s.type==='altar'){shadow(s.x,s.y+14,26);glow(s.x,s.y-10,75,'#b060ff',.55+.2*Math.sin(G.t*4));circle(s.x,s.y,34,'#b060ff',2,.7);poly(cx,'#4a3a5a',[s.x-22,s.y+14,s.x-16,s.y-6,s.x+16,s.y-6,s.x+22,s.y+14]);poly(cx,'#6a5a7a',[s.x-20,s.y-6,s.x-20,s.y-13,s.x+20,s.y-13,s.x+20,s.y-6]);disc(s.x,s.y-24+Math.sin(G.t*3)*3,7,'#d08bff')}
     else if(s.type==='merchant'){shadow(s.x,s.y+14,30);glow(s.x,s.y,70,c,.5);poly(cx,'#5a3a1a',[s.x-26,s.y-4,s.x+26,s.y-4,s.x+26,s.y+16,s.x-26,s.y+16]);poly(cx,'#8a2a3a',[s.x-34,s.y-4,s.x,s.y-36,s.x+34,s.y-4]);poly(cx,'#e8c060',[s.x-12,s.y-4,s.x,s.y-36,s.x+12,s.y-4]);disc(s.x-14,s.y+5,4,'#ffd76a');disc(s.x,s.y+7,5,'#7fd8ff');disc(s.x+14,s.y+5,4,'#ff6a8a')}
     else{disc(s.x,s.y,R,'#3a1420',.55);circle(s.x,s.y,R,c,2,.6);for(let i=0;i<22;i++){const a=i*2.4,q=R*Math.sqrt((i+.5)/22)*.92,x=s.x+Math.cos(a)*q,y=s.y+Math.sin(a)*q;poly(cx,i%3?'#6a2a34':'#8a3a48',[x-7,y+4,x,y-11,x+3,y+1,x+9,y-5,x+5,y+5])}}
   }
@@ -180,6 +181,7 @@ function render(){
     else if(f.type==='beam'){cx.strokeStyle=f.c;cx.lineWidth=2+3*k;cx.globalAlpha=.8;cx.beginPath();cx.moveTo(P.x,P.y-10);cx.quadraticCurveTo((P.x+f.e.x)/2+Math.sin(G.t*14)*18,(P.y+f.e.y)/2-18,f.e.x,f.e.y);cx.stroke();cx.globalAlpha=1}
   }
   if(G.pet){const m=G.pet;shadow(m.x,m.y+10,11);glow(m.x,m.y-8,30,PETS[m.id].color,.5);put(SPR['pet_'+m.id][(G.t*14|0)%SPR['pet_'+m.id].length],m.x,m.y+12-(m.id==='hound'?0:10+Math.sin(G.t*4)*4),.62,P.x<m.x?-1:1)}
+  if(G.ally){const m=G.ally,set=SPR[ALLIES[m.id].sprite];shadow(m.x,m.y+14,13);circle(m.x,m.y+10,15,'#7dff8a',2,.6);put(set[(G.t*12|0)%set.length],m.x,m.y+12,.72,m.face)}
   FXA=1;
   { // the hero goes on top of the crowd and effects
     if(P.hero){const c=CLASSES[P.cls].prestige.color;circle(P.x,P.y+6,28,c,2,.7)}
@@ -190,7 +192,7 @@ function render(){
 put(sp,lx,y,sc,P.face,-.06*lunge);const L=curLook();if(L){cx.globalAlpha=.5;put(sp,lx,y,sc,P.face,-.06*lunge,silhouette(sp,L.color));cx.globalAlpha=1}
   }
   if(ev&&(ev.type==='shrine'||ev.type==='hoarder')){const h=ev.type==='hoarder'?G.enemies.find(e=>e.hoarder):ev;if(h){const a=Math.atan2(h.y-P.y,h.x-P.x);if(Math.hypot(h.x-P.x,h.y-P.y)>150){cx.save();cx.translate(P.x+Math.cos(a)*80,P.y+Math.sin(a)*80);cx.rotate(a);poly(cx,'#ffd24a',[14,0,-8,-9,-3,0,-8,9]);cx.restore()}}}
-  for(const s of G.sites)if((s.type==='chest'||s.type==='merchant')&&Math.hypot(s.x-P.x,s.y-P.y)>170){const a=Math.atan2(s.y-P.y,s.x-P.x);disc(P.x+Math.cos(a)*90,P.y+Math.sin(a)*90,5,'#ffcf4a',.9)}
+  for(const s of G.sites)if((s.type==='chest'||s.type==='merchant'||s.type==='altar')&&Math.hypot(s.x-P.x,s.y-P.y)>170){const a=Math.atan2(s.y-P.y,s.x-P.x);disc(P.x+Math.cos(a)*90,P.y+Math.sin(a)*90,5,'#ffcf4a',.9)}
   for(const e of G.enemies)if((e.boss||(e.elite&&!e.hoarder))&&(Math.abs(e.x-P.x)>W/2/ZOOM||Math.abs(e.y-P.y)>H/2/ZOOM)){const a=Math.atan2(e.y-P.y,e.x-P.x);cx.save();cx.translate(P.x+Math.cos(a)*105,P.y+Math.sin(a)*105);cx.rotate(a);poly(cx,e.boss?'#ff4a4a':'#ffb020',[15,0,-8,-10,-3,0,-8,10]);cx.restore()}
   if(ev&&ev.type==='bloodmoon'){cx.fillStyle='#a0101830';cx.fillRect(-ox-20,-oy-20,W/ZOOM+40,H/ZOOM+40)}
   for(let i=0;i<22;i++){const fx=((i*197.3+G.t*(8+i%5)-P.x*.9)%(W/ZOOM)+W/ZOOM)%(W/ZOOM)-ox,fy=((i*131.7+Math.sin(G.t*.7+i)*30-P.y*.9)%(H/ZOOM)+H/ZOOM)%(H/ZOOM)-oy;glow(fx,fy,7,'#d8ff8a',.35+.35*Math.sin(G.t*3+i*2))}

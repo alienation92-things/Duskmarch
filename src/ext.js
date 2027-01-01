@@ -258,7 +258,8 @@ function savedRun(){
 function loadRun(){
   const r=savedRun();if(!r)return false;
   sel=r.p.cls;newRun(sel);Object.assign(G,r,{shots:[],foe:[],zones:[],fx:[],texts:[],minions:[],keys:[],cur:null,banner:null,shopOpen:0});
-  recalc();G.p.inv=2;return true;
+  setPrestige(sel,r.heroPath||0);recalc();
+  G.p.inv=2;return true;
 }
 addEventListener('pagehide',saveRun);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveRun()});
@@ -301,6 +302,7 @@ hudUpdate=function(){
   const html=P.cls==='warlock'?`<span class="pips">${'🟢'.repeat(G.soul)}${'⚫'.repeat(6-G.soul)}</span>${SOUL.map(s=>`<button data-s="${s[0]}" ${G.soul<s[1]?'disabled':''}>${s[2]} (${s[1]})</button>`).join('')}`:P.cls==='rogue'?`<span class="pips">${'🔶'.repeat(Math.min(8,G.cp))}${'▫️'.repeat(Math.max(0,8-G.cp))}</span>`:'';
   if(html!==actsHtml)$('acts').innerHTML=actsHtml=html;
   $('acts').classList.toggle('right',!!SAVE.dashLeft);
+  const boss=G.enemies.find(e=>e.boss),w=boss&&WEAK[boss.name];if(w)$('bossname').textContent=boss.name+' · weak: '+w[0];
   $('quest').textContent=q?`📜 ${QUESTS[q.type].text(q)} · ${Math.ceil(q.t)}s`:'';
 };
 const _render=render;

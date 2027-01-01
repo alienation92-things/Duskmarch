@@ -297,7 +297,7 @@ function updateAbilities(dt){
         if(d>18){const s=Math.min(d,260*dt);m.x+=dx/d*s;m.y+=dy/d*s}
         if(e&&m.cd<=0&&(o.ranged||Math.hypot(e.x-m.x,e.y-m.y)<40+e.r)){
           m.cd=o.cd/(1+haste());
-          if(o.ranged){const q=Math.atan2(e.y-m.y,e.x-m.x);G.shots.push({x:m.x,y:m.y-6,vx:Math.cos(q)*380,vy:Math.sin(q)*380,speed:380,life:1,age:0,dmg:o.dmg,tags:o.tags,status:{burn:o.burn,poison:o.poison,chill:o.chill},pierce:st('pierce')|0,shape:'fire',c:o.color,seen:new Set})}
+          if(o.ranged){const q=Math.atan2(e.y-m.y,e.x-m.x);G.shots.push({x:m.x,y:m.y-6,vx:Math.cos(q)*380,vy:Math.sin(q)*380,speed:380,life:1,age:0,dmg:o.dmg,tags:o.tags,status:{burn:o.burn,poison:o.poison,chill:o.chill},pierce:st('pierce')|0,shape:'fire',c:o.color,seen:new Set,src:id})}
           else{G.fx.push({type:'slash',x:m.x,y:m.y,a:Math.atan2(e.y-m.y,e.x-m.x),arc:2,r:38,c:o.color,t:.15,max:.15});for(const v of near(m.x,m.y,38))hit(v,o.dmg,o.tags,{bleed:o.bleed,burn:o.burn,poison:o.poison,chill:o.chill})}
         }
       }

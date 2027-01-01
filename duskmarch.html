@@ -76,6 +76,7 @@ button[data-a=diff]{flex:1;font-size:13px}button[data-a=diff] small{display:bloc
 .chips{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:4px 0}.chips button{margin:0;padding:6px 8px;font-size:12px}.chips .on{border-color:#ffd76a;background:#4a3a24}
 .cardwrap{position:relative}.cardwrap .card{width:100%}.cardwrap .lock{position:absolute;right:4px;top:4px;margin:0;padding:3px 7px;font-size:13px;width:auto;opacity:.6}.cardwrap .lock.on{opacity:1;border-color:#ffd76a}
 .opts{background:#0005;border:1px solid #4a3d66;border-radius:10px;padding:8px;margin:8px 0}.opts summary{cursor:pointer;font-weight:700;font-size:13px}
+.box>button{display:block;margin:6px auto 0}
 </style>
 </head>
 <body>
@@ -694,7 +695,7 @@ function setupDaily(d){
   if(t==='glass')add(G.boons,{dmg:.6,hpPct:-.5});
   if(t==='famine')add(G.boons,{healing:-.7});
   if(t==='bounty')add(G.boons,{xp:1,foeHp:.5});
-  if(t==='armory')Object.keys(GEAR).sort(()=>Math.random()-.5).slice(0,3).forEach(k=>G.gear[k]=1);
+  if(t==='armory')Object.keys(SLOTS).forEach(s=>takeGear(pick(Object.keys(GEAR).filter(k=>GEAR[k].slot===s&&!GEAR[k].legend))));
   }
   recalc();G.p.hp=G.p.max;
 }
@@ -707,7 +708,7 @@ function scoreDaily(){
 }
 
 /* ---- things worth walking to ---- */
-const SITES={chest:{r:26,color:'#ffcf4a'},ruin:{r:55,color:'#8ad4ff',time:2},bramble:{r:85,color:'#c0485a'},merchant:{r:40,color:'#ffd76a'}};
+const SITES={chest:{r:26,color:'#ffcf4a'},ruin:{r:55,color:'#8ad4ff',time:2},bramble:{r:85,color:'#c0485a'},altar:{r:34,color:'#b060ff'},merchant:{r:40,color:'#ffd76a'}};
 function updateSites(dt){
   const P=G.p;
   if((G.siteT-=dt)<=0){G.siteT=16;
@@ -719,6 +720,7 @@ function updateSites(dt){
     else if(s.type==='chest'){if(d<SITES.chest.r+P.r){s.done=1;G.chest=(G.chest||0)+1;snd('level')}}
     else if(s.type==='ruin'){if(d<SITES.ruin.r){s.hold+=dt;if(s.hold>=2){s.done=1;for(let i=0;i<10;i++)G.gems.push({x:s.x+rand(-60,60),y:s.y+rand(-60,60),v:1+Math.floor(G.t/120)});G.gems.push({x:s.x,y:s.y+30,food:1});ring(s.x,s.y,130,'#8ad4ff');snd('level');G.ruins++;text(s.x,s.y-40,'Ruins searched','#8ad4ff',1)}}else s.hold=Math.max(0,s.hold-dt)}
     else if(s.type==='merchant'){const near_=d<40;if(near_&&!s.inside)G.shopOpen=1;s.inside=near_;if((s.life-=dt)<=0)s.done=1}
+    else if(s.type==='altar'){}
     else if((s.tick-=dt)<=0){s.tick=.6;if(d<SITES.bramble.r)hurt(4+G.t/60,null,'brambles');G.cur='other';for(const e of near(s.x,s.y,SITES.bramble.r))hit(e,8+G.t/20,['Nature']);G.cur=null}
   }
   G.sites=G.sites.filter(s=>!s.done);
@@ -757,7 +759,7 @@ const PRESSURE={hp:2.4,dmg:1.65};
 const ASCENDED={hp:1.8,dmg:1.35};
 const pressure=k=>(1+(PRESSURE[k]-1)*Math.min(1,(G?G.t:0)/300))*(G&&G.heroAt!==undefined?1+(ASCENDED[k]-1)*Math.min(1,(G.t-G.heroAt)/60):1);
 /* extra [damage, toughness] that applies only after ascending, on top of BAL */
-const HERO_BAL={warrior:[0.72,0.48],mage:[0.95,1.05],warlock:[1.25,1.3],paladin:[1.3,0.95],hunter:[1.35,1.45],rogue:[1.15,0.95],priest:[1.35,1.28],shaman:[0.88,0.88],druid:[1.02,1.05]};
+const HERO_BAL={warrior:[0.78,0.52],mage:[1.05,1.12],warlock:[1.3,1.42],paladin:[1.12,0.8],hunter:[1.35,1.45],rogue:[1.15,0.95],priest:[1.22,1.16],shaman:[0.88,0.88],druid:[1.08,1.15]};
 const heroBal=i=>G&&G.p.hero?HERO_BAL[G.p.cls][i]:1;
 
 /* ===== New enemies, the Frozen Marsh and the secret boss ===== */
@@ -774,6 +776,107 @@ MAPS.marsh={name:'Frozen Marsh',desc:'Black ice and three drowned tyrants.',grou
 /* hero skills of the slower-killing prestige classes */
 for(const [id,k] of [['mirror',1.3],['tempest',1.3],['angel',1.4],['pillar',1.3],['revelation',1.4],['starfire',1.3]])if(ABILITIES[id]){const A=ABILITIES[id];A.dmg=Math.round(A.dmg*k);if(A.per.dmg)A.per.dmg=Math.round(A.per.dmg*k)}
 const SECRET={name:'The Hollow King',hp:30000,r:58,spd:70,dmg:44,color:'#b060ff',style:'widow',secret:1};
+
+/* ===== Fusions, second hero classes, quest skills, gear slots and legendaries, camp, companions, factions ===== */
+
+/* ---- quest skills: one per class, earned by its quest line ---- */
+AB('warrior','q_warrior','Ancestral Banner','🎌','consecrate','Physical Area Ward',{dmg:30,cd:6,r:130,time:4,shield:20},{dmg:10,shield:5},null,'Plant a banner that batters and shields.');
+AB('mage','q_mage','Time Rift','🕳️','zone','Arcane Frost Area',{dmg:16,cd:4,r:100,time:4,chill:2},{dmg:6,r:6},null,'Tears that slow and grind.');
+AB('warlock','q_warlock','Void Maw','👄','spin','Shadow Area',{dmg:22,cd:5,r:140,time:2},{dmg:8,r:8},null,'A hungry dark around you.');
+AB('paladin','q_paladin','Judgment Chain','⛓️','chain','Holy Storm',{dmg:40,cd:1.6,jumps:3},{dmg:13,jumps:.5},null,'Light leaps from sinner to sinner.');
+AB('hunter','q_hunter','Piercing Volley','🎯','bolt','Physical Projectile',{dmg:24,cd:1.6,speed:600,count:5,pierce:4,shape:'arrow'},{dmg:8},null,'A fan of heavy arrows.');
+AB('rogue','q_rogue','Death Mark','☠️','strike','Shadow Execute',{dmg:70,cd:2.4,count:2,r:50,pick:'low'},{dmg:22,count:.3},null,'Finish the weak from nowhere.');
+AB('priest','q_priest','Hymn of Mercy','🎶','aura','Holy Ward Area',{dmg:16,cd:1,r:140,heal:.8},{dmg:5,r:7},null,'Song that harms foes and mends you.');
+AB('shaman','q_shaman','Lava Burst','🌋','strike','Fire Area',{dmg:70,cd:2.6,count:2,r:75,delay:.5,burn:12},{dmg:22},null,'The ground erupts.');
+AB('druid','q_druid','Ancient Grove','🌲','zone','Nature Area',{dmg:18,cd:4.5,r:110,time:4},{dmg:6,r:7},null,'Old roots lash whatever stands there.');
+for(const c in CLASSES)ABILITIES['q_'+c].quest=1;
+
+/* ---- fusions: two rank-5 skills become one and free a slot ---- */
+const FUSIONS=[
+  // [class, skill a, skill b, name, icon, type, tags, stats]
+  ['warrior','cleave','whirlwind','Bladestorm','🌪️','spin','Physical Melee Area',{dmg:62,cd:2.2,r:140,time:2}],
+  ['warrior','quake','axe','Skullsplitter','🪓','nova','Physical Bleed Area',{dmg:190,cd:3,r:230,stun:1.2,bleed:30}],
+  ['mage','firebolt','nova','Frostfire Orb','🔮','bolt','Fire Frost Projectile',{dmg:120,cd:.9,speed:460,count:3,pierce:3,boom:80,burn:24,chill:2,shape:'fire'}],
+  ['mage','arc','orbs','Arcane Tempest','✨','chain','Arcane Storm',{dmg:95,cd:.8,jumps:8,count:2}],
+  ['warlock','shadowbolt','doom','Chaos Bolt','☄️','bolt','Shadow Fire Projectile',{dmg:210,cd:1.4,speed:420,count:2,pierce:4,boom:90,shape:'fire'}],
+  ['warlock','imp','drain','Demon Lord','👿','summon','Summon Shadow',{dmg:75,cd:.5,count:3,ranged:1}],
+  ['paladin','hammer','hallow','Divine Storm','🔱','consecrate','Holy Area',{dmg:70,cd:3,r:180,time:4}],
+  ['paladin','zeal','flash','Crusader Strike','⚔️','arc','Holy Physical Melee',{dmg:170,cd:.8,r:150,arc:6.28}],
+  ['hunter','shot','volley','Rain of Arrows','🌧️','strike','Physical Area Projectile',{dmg:115,cd:1.4,count:5,r:75,delay:.3}],
+  ['hunter','wolf','snare','War Pack','🐺','summon','Summon Physical',{dmg:70,cd:.5,count:5,pet:'wolf',bleed:14}],
+  ['rogue','stab','knives','Fan of Blades','🗡️','bolt','Physical Projectile Poison',{dmg:55,cd:.7,speed:520,count:10,ring:1,pierce:3,poison:18,shape:'sword'}],
+  ['rogue','vial','mine','Plague Bomb','💣','zone','Poison Area',{dmg:70,cd:2.4,r:130,time:4,count:2}],
+  ['priest','smite','holynova','Dawnfire','🌞','bolt','Holy Fire Projectile',{dmg:140,cd:.9,speed:500,count:3,pierce:2,boom:80,burn:18,shape:'holy'}],
+  ['priest','pain','penance','Torment Ray','🔆','drain','Shadow Holy DoT',{dmg:50,cd:.25,targets:6,r:300,heal:.05}],
+  ['shaman','bolt','spear','Frozen Lightning','🧊','chain','Storm Frost',{dmg:105,cd:1,jumps:7,count:2,chill:2}],
+  ['shaman','quakes','tide','Earth and Tide','🌊','nova','Nature Frost Area',{dmg:150,cd:2.6,r:240,stun:1,heal:10,chill:2}],
+  ['druid','wrath','moon','Stellar Flare','🌟','strike','Arcane Nature Area',{dmg:130,cd:1.5,count:4,r:85,delay:.3}],
+  ['druid','swarm','roots','Nature’s Wrath','🍃','consecrate','Nature Poison Area',{dmg:55,cd:3,r:180,time:4,poison:24}]
+].map(([cls,a,b,name,icon,type,tags,stats],i)=>{const id='x'+i;AB(null,id,name,icon,type,tags,stats,{},null,'A fusion of two mastered skills.');return{cls,a,b,id}});
+
+/* ---- second hero classes ---- */
+const ALT=[
+  ['warrior','Warlord','#ffcf5a','Command the field: armour, shouts and banners.',{armor:8,hpPct:.2,thorns:30},'a_warrior','Iron Legion','🛡️','summon','Summon Physical',{dmg:30,cd:.8,count:3},{dmg:10,count:.3}],
+  ['mage','Frost Lich','#9fe8ff','Cold that never ends.',{dmg_Frost:.4,barrier:30,f_chillAll:1},'a_mage','Glacial Spike','❄️','strike','Frost Area',{dmg:75,cd:3,count:2,r:80,delay:.4,chill:3},{dmg:24,count:.4}],
+  ['warlock','Demon Binder','#ff5a8a','An army from the pit.',{dmg_Summon:.45,leech:.01},'a_warlock','Infernal','👹','summon','Summon Fire',{dmg:44,cd:.9,count:2,burn:10},{dmg:14,count:.3}],
+  ['paladin','Crusader','#ff9a5a','The light that strikes first.',{dmg:.25,haste:.12},'a_paladin','Wake of Ash','🔥','nova','Holy Fire Area',{dmg:90,cd:3.5,r:190,burn:18},{dmg:28,r:8}],
+  ['hunter','Sharpshooter','#8ad8ff','One arrow, one foe.',{crit:.15,critDmg:.4,pierce:2},'a_hunter','Kill Shot','🏹','strike','Physical Execute',{dmg:120,cd:2,count:2,r:40,pick:'low'},{dmg:38}],
+  ['rogue','Duelist','#ffd24a','Speed and steel.',{haste:.2,speed:.12,f_block:.15},'a_rogue','Blade Dance','💃','spin','Physical Melee Area',{dmg:28,cd:2.8,r:110,time:1.8,bleed:8},{dmg:9,r:6}],
+  ['priest','Shadow Priest','#b27bff','Faith turned inward.',{dmg_Shadow:.4,dur:.25,leech:.015},'a_priest','Mind Flay','🧠','drain','Shadow DoT',{dmg:30,cd:.25,targets:4,r:280,heal:.08},{dmg:10,targets:.4}],
+  ['shaman','Tidecaller','#5ae8c8','The healing shaman: waters that mend and crush.',{healing:.4,regen:4,barrier:25},'a_shaman','Healing Tide','💧','aura','Nature Frost Area',{dmg:38,cd:.9,r:150,heal:1.6,chill:1.5},{dmg:12,r:8}],
+  ['druid','Wildheart','#c8e05a','Tooth, claw and fury.',{dmg:.2,formDmg:.4,armor:4},'a_druid','Stampeding Herd','🦬','summon','Summon Physical Nature',{dmg:34,cd:.7,count:3,pet:'wolf'},{dmg:11,count:.3}]
+];
+const HEROES={};
+for(const [c,name,color,desc,stats,id,sname,icon,type,tags,s,per] of ALT){
+  AB(c,id,sname,icon,type,tags,s,per,null,'Hero skill of the '+name+'.',1);
+  const main=CLASSES[c].prestige,tree=main.tree.map(n=>[...n]);
+  const cap=tree[tree.length-1];cap[7]={grant:id,mods:[[id,'dmg*1.4']],text:`Gain ${sname}, 40% stronger`};
+  HEROES[c]=[main,{name,color,desc,stats,grant:id,tree,pool:[id],asc:{}}];
+}
+const setPrestige=(c,i)=>{if(HEROES[c])CLASSES[c].prestige=HEROES[c][i?1:0]};
+
+/* ---- gear: three slots, sets, and legendaries that only bosses drop ---- */
+const SLOTS={weapon:'Weapon',armor:'Armor',charm:'Charm'};
+for(const [k,s] of Object.entries({seeker:'weapon',burst:'weapon',circle:'weapon',storm:'weapon',boots:'armor',cloak:'armor',twin:'charm',fang:'charm'}))GEAR[k].slot=s;
+const LEGENDS={
+  dawnbreaker:['weapon','Dawnbreaker','🌅','The blade that ended the first night',{dmg:.25,area:.15}],
+  reaver:['weapon','Soulreaver','🔪','It drinks what it cuts',{leech:.02,exDmg:.3,execute:.08}],
+  worldheart:['armor','Worldheart Plate','💎','A slow, strong pulse',{hpPct:.3,regen:4,armor:6}],
+  stormcoat:['armor','Stormcoat','🧥','Nothing touches you twice',{speed:.15,barrier:40,thorns:40}],
+  hourcrown:['charm','Crown of Hours','👑','Time owes you',{haste:.2,crit:.1,f_echo:.08}],
+  kingseye:['charm',"King's Eye",'👁️','It sees every coin and corner',{xp:.2,pickup:.5,proj:1}]
+};
+for(const k in LEGENDS){const [slot,name,icon,desc,stats]=LEGENDS[k];GEAR[k]={slot,name,icon,desc,legend:stats}}
+const GEAR_SETS=[['Stormwarden',['storm','cloak'],'+30% Storm and Frost damage',{dmg_Storm:.3,dmg_Frost:.3}],['Reaver',['circle','fang'],'+3% life leech',{leech:.03}],
+  ['Siege Engineer',['burst','twin'],'+25% area',{area:.25}],['Pathfinder',['seeker','boots'],'+12% speed and haste',{speed:.12,haste:.12}]];
+
+/* ---- camp buildings, bought with embers ---- */
+const CAMP={smith:['⚒️','Smith','Start each run with 3 scrap per level, and reroll gear cheaper',150],
+  trainer:['🏋️','Trainer','+1 run talent point per level at the start',200],
+  library:['📚','Library','+8% class experience per level',120]};
+const campLevel=k=>(SAVE.camp&&SAVE.camp[k])||0;
+
+/* ---- recruitable companions with their own talents ---- */
+const ALLIES={
+  bram:{name:'Bram the Sellsword',icon:'🛡️',sprite:'warrior',cost:250,desc:'Fights up close and takes the front',range:230,cd:.8,dmg:22,reach:55,tags:['Physical']},
+  wren:{name:'Wren the Archer',icon:'🏹',sprite:'hunter',cost:250,desc:'Shoots from range',range:380,cd:1,dmg:20,shot:'arrow',tags:['Physical','Projectile']},
+  sela:{name:'Sela the Acolyte',icon:'✨',sprite:'priest',cost:300,desc:'Smites and heals you',range:320,cd:1.4,dmg:16,shot:'holy',heal:1,tags:['Holy']}
+};
+const ALLY_TREE=[['might','Might','+20% damage',5],['speed','Quick','+10% attack speed',5],['cleave','Wide Reach','Hits one more foe',3],['mend','Field Medic','Heals you 0.6% each attack',3],['spoils','Forager','+8% gold and experience',3],['bond','Bond','You gain 3% damage',5]];
+
+/* ---- factions: each takes more from one element and less from another ---- */
+const FACTIONS={beast:['Beasts','Fire','Nature'],undead:['Undead','Holy','Shadow'],demon:['Demons','Frost','Fire'],brute:['Brutes','Bleed','Physical']};
+const FACTION_OF={bat:'beast',tick:'beast',charger:'beast',knight:'undead',mender:'undead',imp:'demon',hexer:'demon',caller:'demon',brute:'brute'};
+/* bosses: [weak to, resists] */
+const WEAK={'Mire Warden':['Fire','Nature'],'Cinderjaw':['Frost','Fire'],'The Bone Regent':['Holy','Shadow'],'Sythra the Glass Widow':['Storm','Arcane'],
+  'Mirefang':['Storm','Nature'],'The Drowned Bride':['Fire','Frost'],'Hrimgar the Frost Tyrant':['Fire','Frost'],'The Hollow King':['Holy','Shadow']};
+for(const [i,w] of [[1,['Shadow','Holy']],[2,['Holy','Shadow']]])if(BOSSES[i])WEAK[BOSSES[i].name]=WEAK[BOSSES[i].name]||w;
+if(BOSSES[0])WEAK[BOSSES[0].name]=['Fire','Nature'];
+
+/* ---- difficulty ranks above Nightmare; each keeps the rules of those below ---- */
+const TORMENT=['Bosses have 40% more health','Foe shots fly faster','Elites arrive twice as often','Healing is 30% weaker','Bosses are enraged from the start'];
+TORMENT.forEach((rule,i)=>DIFFS['torment'+(i+1)]={name:'Torment '+'I II III IV V'.split(' ')[i],hp:3.2+.4*(i+1),dmg:2+.15*(i+1),reward:2.2+.4*(i+1),torment:i+1});
+const torment=n=>G&&(curDiff().torment||0)>=n;
 
 /* ===== Engine: state, stats, combat, spawning ===== */
 const TAU=Math.PI*2, rand=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>v<a?a:v>b?b:v, pick=a=>a[Math.random()*a.length|0];
@@ -1073,7 +1176,7 @@ function updateAbilities(dt){
         if(d>18){const s=Math.min(d,260*dt);m.x+=dx/d*s;m.y+=dy/d*s}
         if(e&&m.cd<=0&&(o.ranged||Math.hypot(e.x-m.x,e.y-m.y)<40+e.r)){
           m.cd=o.cd/(1+haste());
-          if(o.ranged){const q=Math.atan2(e.y-m.y,e.x-m.x);G.shots.push({x:m.x,y:m.y-6,vx:Math.cos(q)*380,vy:Math.sin(q)*380,speed:380,life:1,age:0,dmg:o.dmg,tags:o.tags,status:{burn:o.burn,poison:o.poison,chill:o.chill},pierce:st('pierce')|0,shape:'fire',c:o.color,seen:new Set})}
+          if(o.ranged){const q=Math.atan2(e.y-m.y,e.x-m.x);G.shots.push({x:m.x,y:m.y-6,vx:Math.cos(q)*380,vy:Math.sin(q)*380,speed:380,life:1,age:0,dmg:o.dmg,tags:o.tags,status:{burn:o.burn,poison:o.poison,chill:o.chill},pierce:st('pierce')|0,shape:'fire',c:o.color,seen:new Set,src:id})}
           else{G.fx.push({type:'slash',x:m.x,y:m.y,a:Math.atan2(e.y-m.y,e.x-m.x),arc:2,r:38,c:o.color,t:.15,max:.15});for(const v of near(m.x,m.y,38))hit(v,o.dmg,o.tags,{bleed:o.bleed,burn:o.burn,poison:o.poison,chill:o.chill})}
         }
       }
@@ -1467,6 +1570,7 @@ function render(){
     if(s.type==='chest'){shadow(s.x,s.y+10,18);glow(s.x,s.y,50,c,.7);poly(cx,'#6a4220',[s.x-18,s.y-10,s.x+18,s.y-10,s.x+18,s.y+12,s.x-18,s.y+12]);poly(cx,'#c8923a',[s.x-18,s.y-10,s.x-12,s.y-19,s.x+12,s.y-19,s.x+18,s.y-10]);poly(cx,c,[s.x-4,s.y-9,s.x+4,s.y-9,s.x+4,s.y+3,s.x-4,s.y+3])}
     else if(s.type==='ruin'){disc(s.x,s.y,R,c,.1);circle(s.x,s.y,R,c,2,.7);for(const [dx,h] of[[-30,34],[0,50],[30,26]]){shadow(s.x+dx,s.y+6,12);poly(cx,'#7d8796',[s.x+dx-8,s.y+6,s.x+dx-7,s.y+6-h,s.x+dx+3,s.y-h,s.x+dx+8,s.y+6])}
       if(s.hold){cx.strokeStyle='#fff';cx.lineWidth=5;cx.beginPath();cx.arc(s.x,s.y,R-8,-1.57,-1.57+TAU*s.hold/SITES.ruin.time);cx.stroke()}}
+    else if(s.type==='altar'){shadow(s.x,s.y+14,26);glow(s.x,s.y-10,75,'#b060ff',.55+.2*Math.sin(G.t*4));circle(s.x,s.y,34,'#b060ff',2,.7);poly(cx,'#4a3a5a',[s.x-22,s.y+14,s.x-16,s.y-6,s.x+16,s.y-6,s.x+22,s.y+14]);poly(cx,'#6a5a7a',[s.x-20,s.y-6,s.x-20,s.y-13,s.x+20,s.y-13,s.x+20,s.y-6]);disc(s.x,s.y-24+Math.sin(G.t*3)*3,7,'#d08bff')}
     else if(s.type==='merchant'){shadow(s.x,s.y+14,30);glow(s.x,s.y,70,c,.5);poly(cx,'#5a3a1a',[s.x-26,s.y-4,s.x+26,s.y-4,s.x+26,s.y+16,s.x-26,s.y+16]);poly(cx,'#8a2a3a',[s.x-34,s.y-4,s.x,s.y-36,s.x+34,s.y-4]);poly(cx,'#e8c060',[s.x-12,s.y-4,s.x,s.y-36,s.x+12,s.y-4]);disc(s.x-14,s.y+5,4,'#ffd76a');disc(s.x,s.y+7,5,'#7fd8ff');disc(s.x+14,s.y+5,4,'#ff6a8a')}
     else{disc(s.x,s.y,R,'#3a1420',.55);circle(s.x,s.y,R,c,2,.6);for(let i=0;i<22;i++){const a=i*2.4,q=R*Math.sqrt((i+.5)/22)*.92,x=s.x+Math.cos(a)*q,y=s.y+Math.sin(a)*q;poly(cx,i%3?'#6a2a34':'#8a3a48',[x-7,y+4,x,y-11,x+3,y+1,x+9,y-5,x+5,y+5])}}
   }
@@ -1530,6 +1634,7 @@ function render(){
     else if(f.type==='beam'){cx.strokeStyle=f.c;cx.lineWidth=2+3*k;cx.globalAlpha=.8;cx.beginPath();cx.moveTo(P.x,P.y-10);cx.quadraticCurveTo((P.x+f.e.x)/2+Math.sin(G.t*14)*18,(P.y+f.e.y)/2-18,f.e.x,f.e.y);cx.stroke();cx.globalAlpha=1}
   }
   if(G.pet){const m=G.pet;shadow(m.x,m.y+10,11);glow(m.x,m.y-8,30,PETS[m.id].color,.5);put(SPR['pet_'+m.id][(G.t*14|0)%SPR['pet_'+m.id].length],m.x,m.y+12-(m.id==='hound'?0:10+Math.sin(G.t*4)*4),.62,P.x<m.x?-1:1)}
+  if(G.ally){const m=G.ally,set=SPR[ALLIES[m.id].sprite];shadow(m.x,m.y+14,13);circle(m.x,m.y+10,15,'#7dff8a',2,.6);put(set[(G.t*12|0)%set.length],m.x,m.y+12,.72,m.face)}
   FXA=1;
   { // the hero goes on top of the crowd and effects
     if(P.hero){const c=CLASSES[P.cls].prestige.color;circle(P.x,P.y+6,28,c,2,.7)}
@@ -1540,7 +1645,7 @@ function render(){
 put(sp,lx,y,sc,P.face,-.06*lunge);const L=curLook();if(L){cx.globalAlpha=.5;put(sp,lx,y,sc,P.face,-.06*lunge,silhouette(sp,L.color));cx.globalAlpha=1}
   }
   if(ev&&(ev.type==='shrine'||ev.type==='hoarder')){const h=ev.type==='hoarder'?G.enemies.find(e=>e.hoarder):ev;if(h){const a=Math.atan2(h.y-P.y,h.x-P.x);if(Math.hypot(h.x-P.x,h.y-P.y)>150){cx.save();cx.translate(P.x+Math.cos(a)*80,P.y+Math.sin(a)*80);cx.rotate(a);poly(cx,'#ffd24a',[14,0,-8,-9,-3,0,-8,9]);cx.restore()}}}
-  for(const s of G.sites)if((s.type==='chest'||s.type==='merchant')&&Math.hypot(s.x-P.x,s.y-P.y)>170){const a=Math.atan2(s.y-P.y,s.x-P.x);disc(P.x+Math.cos(a)*90,P.y+Math.sin(a)*90,5,'#ffcf4a',.9)}
+  for(const s of G.sites)if((s.type==='chest'||s.type==='merchant'||s.type==='altar')&&Math.hypot(s.x-P.x,s.y-P.y)>170){const a=Math.atan2(s.y-P.y,s.x-P.x);disc(P.x+Math.cos(a)*90,P.y+Math.sin(a)*90,5,'#ffcf4a',.9)}
   for(const e of G.enemies)if((e.boss||(e.elite&&!e.hoarder))&&(Math.abs(e.x-P.x)>W/2/ZOOM||Math.abs(e.y-P.y)>H/2/ZOOM)){const a=Math.atan2(e.y-P.y,e.x-P.x);cx.save();cx.translate(P.x+Math.cos(a)*105,P.y+Math.sin(a)*105);cx.rotate(a);poly(cx,e.boss?'#ff4a4a':'#ffb020',[15,0,-8,-10,-3,0,-8,10]);cx.restore()}
   if(ev&&ev.type==='bloodmoon'){cx.fillStyle='#a0101830';cx.fillRect(-ox-20,-oy-20,W/ZOOM+40,H/ZOOM+40)}
   for(let i=0;i<22;i++){const fx=((i*197.3+G.t*(8+i%5)-P.x*.9)%(W/ZOOM)+W/ZOOM)%(W/ZOOM)-ox,fy=((i*131.7+Math.sin(G.t*.7+i)*30-P.y*.9)%(H/ZOOM)+H/ZOOM)%(H/ZOOM)-oy;glow(fx,fy,7,'#d8ff8a',.35+.35*Math.sin(G.t*3+i*2))}
@@ -1680,7 +1785,7 @@ function pause(){
   ${Object.keys(G.gear).length?`<div class="box"><b>Gear</b><br>${Object.keys(G.gear).map(k=>`${GEAR[k].icon} <b style="color:${GEAR_RARITY[G.gear[k]][1]}">${GEAR[k].name}</b>: ${GEAR[k].desc}${G.gearRoll[k]?'. '+describe(G.gearRoll[k].stats):''}`).join('<br>')}</div>`:''}
   ${Object.keys(G.bossRelics).length?`<div class="box"><b>Spoils</b><br>${Object.keys(G.bossRelics).map(k=>`${BOSS_RELICS[k].icon} <b>${BOSS_RELICS[k].name}</b>: ${BOSS_RELICS[k].desc}`).join('<br>')}</div>`:''}
   ${setsBox()}
-  <button class="big" data-a="resume">Resume</button><div class="row"><button data-a="runTalents">Talents (${G.tempPoints})</button><button data-a="quit">End run</button></div>`);
+  <button class="big" data-a="resume">Resume</button><div class="row"><button data-a="runTalents">Talents (${G.tempPoints})</button><button data-a="forge">Forge (${G.scrap})</button><button data-a="quit">End run</button></div>`);
 }
 function runSummary(){
   const rows=Object.entries(G.dmg).sort((a,b)=>b[1]-a[1]),total=rows.reduce((s,x)=>s+x[1],0)||1,top=rows[0]?rows[0][1]:1;
@@ -1828,6 +1933,7 @@ function loop(now){
       update(dt,...axis());
       if(G.over)over();
       else if(G.story.length){resetInput();showStory()}
+      else if(pendingScreen()){resetInput()}
       else if(G.shopOpen){resetInput();shop()}
       else if(G.won&&!G.wonShown){G.wonShown=1;screen='won';show(`<h2>Victory!</h2><p>${curMap().bosses.at(-1).name} has fallen.</p><button class="big" data-a="resume">Keep fighting (endless)</button><button data-a="quit">Claim rewards</button>`)}
       else if(G.boon>0){resetInput();offerBossRelic()}
@@ -2104,7 +2210,8 @@ function savedRun(){
 function loadRun(){
   const r=savedRun();if(!r)return false;
   sel=r.p.cls;newRun(sel);Object.assign(G,r,{shots:[],foe:[],zones:[],fx:[],texts:[],minions:[],keys:[],cur:null,banner:null,shopOpen:0});
-  recalc();G.p.inv=2;return true;
+  setPrestige(sel,r.heroPath||0);recalc();
+  G.p.inv=2;return true;
 }
 addEventListener('pagehide',saveRun);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveRun()});
@@ -2147,6 +2254,7 @@ hudUpdate=function(){
   const html=P.cls==='warlock'?`<span class="pips">${'🟢'.repeat(G.soul)}${'⚫'.repeat(6-G.soul)}</span>${SOUL.map(s=>`<button data-s="${s[0]}" ${G.soul<s[1]?'disabled':''}>${s[2]} (${s[1]})</button>`).join('')}`:P.cls==='rogue'?`<span class="pips">${'🔶'.repeat(Math.min(8,G.cp))}${'▫️'.repeat(Math.max(0,8-G.cp))}</span>`:'';
   if(html!==actsHtml)$('acts').innerHTML=actsHtml=html;
   $('acts').classList.toggle('right',!!SAVE.dashLeft);
+  const boss=G.enemies.find(e=>e.boss),w=boss&&WEAK[boss.name];if(w)$('bossname').textContent=boss.name+' · weak: '+w[0];
   $('quest').textContent=q?`📜 ${QUESTS[q.type].text(q)} · ${Math.ceil(q.t)}s`:'';
 };
 const _render=render;
@@ -2157,6 +2265,314 @@ render=function(){
   c.save();c.setTransform(DPR,0,0,DPR,0,0);const m=Math.min(1,(Math.min(w,h)*.4)/(d*ZOOM||1)),x=w/2+dx*ZOOM*m,y=h/2+dy*ZOOM*m,p=14+Math.sin(G.t*6)*4;
   c.strokeStyle='#ffd76a';c.lineWidth=4;c.beginPath();c.arc(x,y,p,0,TAU);c.stroke();c.fillStyle='#fff';c.beginPath();c.arc(x,y,4,0,TAU);c.fill();c.restore();
 };
+
+/* ===== Branches, fusions, hero choice, gear slots, crafting, altars, routes, weaknesses, camp, companions, quest lines, ranks, bestiary ===== */
+
+/* ---- skill branches: at rank 3 a skill takes one of two paths ---- */
+const BRANCH={
+  many:[['Volley','+2 projectiles, each 15% weaker',o=>{o.count=(o.count||1)+2;o.dmg*=.85}],['Impact','+45% damage and pierces 2 more',o=>{o.dmg*=1.45;o.pierce=(o.pierce||0)+2}]],
+  area:[['Wide','35% larger',o=>{o.r=(o.r||60)*1.35;o.dmg*=1.05}],['Dense','+40% damage',o=>{o.dmg*=1.4}]],
+  fast:[['Rapid','30% more often',o=>{o.cd*=.7}],['Heavy','+50% damage',o=>{o.dmg*=1.5}]],
+  pack:[['Horde','+2 more',o=>{o.count=(o.count||1)+2;o.dmg*=.85}],['Alpha','+50% damage',o=>{o.dmg*=1.5}]],
+  curse:[['Spreading','Reaches twice as many',o=>{o.targets=(o.targets||1)*2}],['Deep','+60% damage',o=>{o.dmg*=1.6}]],
+  ward:[['Thick','+60% barrier',o=>{o.shield*=1.6}],['Quick','40% more often',o=>{o.cd*=.6}]]
+};
+const branchKind=t=>({bolt:'many',chain:'fast',arc:'area',nova:'area',spin:'area',aura:'area',zone:'area',consecrate:'area',strike:'many',trap:'pack',summon:'pack',totem:'pack',orbit:'pack',curse:'curse',drain:'curse',shield:'ward'})[t];
+const _params=params;
+params=function(id){
+  const o=_params(id),a=G.abil[id];
+  if(a&&a.path!==undefined){BRANCH[branchKind(ABILITIES[id].type)][a.path][2](o);o.count=Math.floor(o.count);if(o.type==='strike')o.count=Math.min(o.count,8)}
+  return o;
+};
+const needsBranch=()=>Object.keys(G.abil).find(k=>G.abil[k].rank>=3&&G.abil[k].path===undefined&&!ABILITIES[k].hero&&k[0]!=='x'&&branchKind(ABILITIES[k].type));
+function pickBranch(id,i){if(G.abil[id])G.abil[id].path=i}
+
+/* ---- the run ---- */
+const _newRun2=newRun;
+newRun=function(cls){
+  setPrestige(cls,0);
+  _newRun2(cls);
+  Object.assign(G,{heroPath:0,gearQ:[],scrap:campLevel('smith')*3,altarT:75,altars:{},routeQ:0,ally:null,qline:{},beast:{},atkBuff:0});
+  G.tempPoints+=campLevel('trainer');
+  if(ALLIES[SAVE.ally]&&(SAVE.allies||{})[SAVE.ally])G.ally={id:SAVE.ally,x:40,y:10,cd:1,face:1};
+  recalc();G.p.hp=G.p.max;
+};
+const _extra=extraStats;
+extraStats=function(S){
+  _extra(S);if(!G.gearQ)return;
+  add(S,{classXp:.08*campLevel('library')});
+  for(const [,ids,,stats] of GEAR_SETS)if(ids.every(k=>G.gear[k]))add(S,stats);
+  for(const k in G.altars)add(S,ALTARS[k].stats);
+  if(G.ally)add(S,{dmg:.03*allyRank('bond'),xp:.08*allyRank('spoils')});
+};
+
+/* ---- quest lines unlock one unique skill per class ---- */
+const QLINE=[['kills',600,'Slay 600 foes'],['bosses',4,'Slay 4 bosses'],['level',25,'Reach level 25 in one run']];
+const qstate=c=>{SAVE.qline=SAVE.qline||{};return SAVE.qline[c]||(SAVE.qline[c]={step:0,n:0})};
+const questDone=c=>SAVE.sandbox||qstate(c).step>=QLINE.length;
+function qProgress(type,n,best){
+  const c=G.p.cls,q=qstate(c);if(q.step>=QLINE.length||QLINE[q.step][0]!==type)return;
+  q.n=best?Math.max(q.n,n):q.n+n;
+  if(q.n>=QLINE[q.step][1]){q.step++;q.n=0;persist();G.banner={s:q.step>=QLINE.length?`Quest line done: ${ABILITIES['q_'+c].name} unlocked`:'Quest step complete',t:3};snd('level')}
+}
+
+/* ---- cards: fusions, quest skills, hero skills of the chosen path ---- */
+const fusionsFor=()=>FUSIONS.filter(f=>f.cls===G.p.cls&&!G.abil[f.id]&&[f.a,f.b].every(k=>G.abil[k]&&G.abil[k].rank>=5));
+function fuse(f){
+  delete G.abil[f.a];delete G.abil[f.b];G.minions=G.minions.filter(m=>m.id!==f.a&&m.id!==f.b);
+  G.abil[f.id]={rank:5,cd:.3};ring(G.p.x,G.p.y,220,'#fff0a0');snd('boss');
+}
+const _cardPool=cardPool;
+cardPool=function(){
+  const P=G.p;
+  let out=_cardPool().filter(c=>{
+    const m=/^a:(.+)$/.exec(c.key);if(!m||G.abil[m[1]])return true;const A=ABILITIES[m[1]];
+    if(A.quest&&!questDone(P.cls))return false;
+    if(A.hero&&!CLASSES[P.cls].prestige.pool.includes(m[1]))return false;
+    return true;
+  });
+  /* an earned quest skill does not wait on class level */
+  const q='q_'+P.cls,Q=ABILITIES[q];
+  if(!G.abil[q]&&questDone(P.cls)&&!out.some(c=>c.key==='a:'+q)&&Object.keys(G.abil).filter(k=>!ABILITIES[k].hero).length<6)
+    out.push({key:'a:'+q,w:8,kind:'Quest Ability',icon:Q.icon,title:Q.name,desc:Q.desc,tags:Q.tags,do(){G.abil[q]={rank:1,cd:.2}}});
+  /* a skill that went into a fusion does not come back */
+  const used=FUSIONS.filter(f=>G.abil[f.id]).flatMap(f=>[f.a,f.b]);
+  out=out.filter(c=>!used.includes(c.key.slice(2))||!c.key.startsWith('a:'));
+  for(const f of fusionsFor()){const A=ABILITIES[f.id];
+    out.push({key:'x:'+f.id,w:500,kind:'EVOLUTION',icon:A.icon,title:A.name,desc:`Fuse ${ABILITIES[f.a].name} and ${ABILITIES[f.b].name}, freeing a skill slot.`,tags:A.tags,rar:['Fusion',1,'#ff5ad0'],do(){fuse(f)}})}
+  return out;
+};
+
+/* ---- choosing a hero class ---- */
+offerAscend=function(){
+  screen='ascend';G.offeredAscend=G.level;const c=G.p.cls;
+  show(`<h2>Ascension</h2><canvas class="portrait" width="160" height="208" data-spr="${c}+"></canvas><p class="sub">Choose a path. <b style="color:#ff8a7a">The march answers: foes grow much stronger.</b></p>
+  <div class="cards">${HEROES[c].map((H,i)=>`<button class="card" data-a="path" data-v="${i}" style="--c:${H.color}"><span class="ico">${ABILITIES[H.grant].icon}</span><span><b>${H.name}</b><span>${H.desc}</span><span>${describe(H.stats)}. Gain ${ABILITIES[H.grant].name}.</span></span></button>`).join('')}</div><button data-a="later">Not yet</button>`);
+  openedAt=performance.now();
+};
+function choosePath(i){G.heroPath=i;setPrestige(G.p.cls,i);ascend()}
+
+/* ---- gear: slots, comparing, crafting ---- */
+const inSlot=s=>Object.keys(G.gear).find(k=>GEAR[k].slot===s);
+const gearText=(id,roll)=>GEAR[id].legend?`${GEAR[id].desc}. ${describe(roll.stats)}`:`${GEAR[id].desc}. ${describe(roll.stats)}`;
+const salvageValue=roll=>[0,1,3,5,8][roll.tier];
+const _rollGear=rollGear;
+dropGear=function(x,y){
+  const pool=Object.keys(GEAR).filter(k=>!GEAR[k].legend&&!G.gear[k]&&!G.gems.some(g=>g.gear===k));
+  if(pool.length)G.gems.push({x,y,gear:pick(pool)});
+};
+function dropLegend(x,y){const pool=Object.keys(LEGENDS).filter(k=>!G.gear[k]&&!G.gems.some(g=>g.gear===k));if(pool.length)G.gems.push({x,y,gear:pick(pool)})}
+function equip(id,roll){
+  const old=inSlot(GEAR[id].slot);
+  if(old){G.scrap+=salvageValue(G.gearRoll[old]);delete G.gear[old];delete G.gearRoll[old]}
+  G.gear[id]=roll.tier;G.gearRoll[id]=roll;recalc();
+}
+takeGear=function(id){
+  const roll=GEAR[id].legend?{tier:4,stats:{...GEAR[id].legend}}:_rollGear();
+  if(!inSlot(GEAR[id].slot)){equip(id,roll);G.banner={s:`${GEAR_RARITY[roll.tier][0]} ${GEAR[id].name}: ${GEAR[id].desc}`,t:3.5};snd('level')}
+  else{G.gearQ.push({id,roll});snd('level')}
+};
+GEAR_RARITY[4]=['Mythic','#ff5ad0'];
+const rerollCost=()=>4-Math.min(2,campLevel('smith'));
+const upgradeCost=roll=>roll.tier*4;
+function reroll(id){
+  const roll=G.gearRoll[id];if(!roll||roll.tier>3||G.scrap<rerollCost())return false;G.scrap-=rerollCost();
+  const keys=Object.keys(GEAR_ROLLS).sort(()=>Math.random()-.5).slice(0,roll.tier);roll.stats={};for(const k of keys)roll.stats[k]=+(GEAR_ROLLS[k]*(1+(roll.tier-1)*.4)).toFixed(3);recalc();return true;
+}
+function upgrade(id){
+  const roll=G.gearRoll[id];if(!roll||roll.tier>=3||G.scrap<upgradeCost(roll))return false;G.scrap-=upgradeCost(roll);
+  for(const k in roll.stats)roll.stats[k]=+(roll.stats[k]*1.3).toFixed(3);
+  const k=pick(Object.keys(GEAR_ROLLS).filter(x=>!roll.stats[x]));roll.stats[k]=GEAR_ROLLS[k];roll.tier++;G.gear[id]=roll.tier;recalc();return true;
+}
+function forge(){
+  screen='forge';
+  const rows=Object.keys(SLOTS).map(s=>{const id=inSlot(s);if(!id)return `<div class="box dim">${SLOTS[s]}: empty</div>`;const r=G.gearRoll[id]||{tier:1,stats:{}};
+    return `<div class="box">${GEAR[id].icon} <b style="color:${GEAR_RARITY[r.tier][1]}">${GEAR_RARITY[r.tier][0]} ${GEAR[id].name}</b> <small>${SLOTS[s]}</small><br>${gearText(id,r)}
+    ${r.tier<4?`<div class="row"><button data-a="reforge" data-v="${id}" ${G.scrap<rerollCost()?'disabled':''}>Reroll (${rerollCost()} scrap)</button>${r.tier<3?`<button data-a="upgrade" data-v="${id}" ${G.scrap<upgradeCost(r)?'disabled':''}>Upgrade (${upgradeCost(r)})</button>`:''}</div>`:''}</div>`}).join('');
+  const sets=GEAR_SETS.map(([n,ids,d])=>`<span class="${ids.every(k=>G.gear[k])?'':'dim'}"><b>${n}</b>: ${ids.map(k=>GEAR[k].name).join(' + ')} · ${d}</span>`).join('<br>');
+  show(`<h2>Forge</h2><p class="sub">${G.scrap} scrap</p>${rows}<div class="box"><b>Gear sets</b><br>${sets}</div><button class="big" data-a="pauseBack">Back</button>`);
+}
+function gearChoice(){
+  screen='gear';const {id,roll}=G.gearQ[0],old=inSlot(GEAR[id].slot),oroll=old&&G.gearRoll[old]||{tier:1,stats:{}};openedAt=performance.now();
+  const card=(g,r,a,label)=>`<button class="card" data-a="${a}" style="--c:${GEAR_RARITY[r.tier][1]}"><span class="ico">${GEAR[g].icon}</span><span><small>${label} · ${GEAR_RARITY[r.tier][0]}</small><b>${GEAR[g].name}</b><span>${gearText(g,r)}</span></span></button>`;
+  show(`<h2>${SLOTS[GEAR[id].slot]} found</h2><p class="sub">Tap the one to keep. The other becomes scrap.</p><div class="cards">${card(id,roll,'gearNew','New')}${old?card(old,oroll,'gearOld','Equipped'):''}</div>`);
+}
+
+/* ---- cursed altars ---- */
+const ALTARS={
+  ruin:['Altar of Ruin','+35% damage','you take far more damage',{dmg:.35,armor:-10}],
+  haste:['Altar of Frenzy','+30% haste','25% less health',{haste:.3,hpPct:-.25}],
+  greed:['Altar of Greed','+50% experience and two chests','foes have 30% more health',{xp:.5,foeHp:.3},()=>{G.chest=(G.chest||0)+2}],
+  bone:['Altar of Bone','a legendary item','healing is halved',{healing:-.5},()=>dropLegend(G.p.x,G.p.y)],
+  swift:['Altar of Wind','+30% speed and +1 projectile','15% less damage',{speed:.3,proj:1,dmg:-.15}]
+};
+function altarScreen(){
+  screen='altar';const k=G.altarOpen;G.altarOpen=0;const [n,gain,cost]=ALTARS[k];openedAt=performance.now();
+  show(`<h2>${n}</h2><p>Gain <b>${gain}</b>.</p><p style="color:#ff8a7a">Price: ${cost}, for the rest of the run.</p><button class="big" data-a="altarYes" data-v="${k}">Accept the curse</button><button data-a="resume">Walk away</button>`);
+}
+function takeAltar(k){G.altars[k]=1;recalc();const fn=ALTARS[k][4];if(fn)fn()}
+
+/* ---- route between bosses ---- */
+const ROUTES={
+  elite:['⚔️','Elite hunt','Three elites now; each is likely to drop gear',()=>{for(let i=0;i<3;i++)spawnEnemy(pick(Object.keys(ENEMIES).filter(k=>ENEMIES[k].from<=G.t)),true);dropGear(G.p.x+30,G.p.y)}],
+  shop:['🛒','Trader’s road','A merchant sets up, and you get 120 gold',()=>{G.gold+=120;G.shopT=0}],
+  rest:['🏕️','Rest','Heal fully and gain 10% more health',()=>{add(G.boons,{hpPct:.1});recalc();heal(G.p.max*2)}],
+  treasure:['💰','Treasure path','Two chests, but foes gain 10% health',()=>{G.chest=(G.chest||0)+2;add(G.boons,{foeHp:.1});recalc()}]
+};
+function routeScreen(){
+  screen='route';G.routeQ=0;openedAt=performance.now();
+  const three=Object.keys(ROUTES).sort(()=>Math.random()-.5).slice(0,3);
+  show(`<h2>The road forks</h2><p class="sub">Choose where to march next.</p><div class="cards">${three.map(k=>{const [i,n,d]=ROUTES[k];return `<button class="card" data-a="route" data-v="${k}" style="--c:#ffd76a"><span class="ico">${i}</span><span><b>${n}</b><span>${d}</span></span></button>`}).join('')}</div>`);
+}
+
+/* ---- weaknesses, factions and bestiary ---- */
+const BEAST_MARKS=[100,1000,5000];
+const beastCount=k=>(SAVE.beast&&SAVE.beast[k])||0;
+const beastBonus=k=>.04*BEAST_MARKS.filter(m=>beastCount(k)>=m).length;
+function matchup(e,tags){
+  if(!e.boss){const f=FACTION_OF[e.key],F=f&&FACTIONS[f];let m=1+beastBonus(e.key);if(F){if(tags.includes(F[1]))m*=1.25;else if(tags.includes(F[2]))m*=.8}return m}
+  const w=WEAK[e.name];return w?(tags.includes(w[0])?1.4:tags.includes(w[1])?.75:1):1;
+}
+const _hit=hit;
+hit=function(e,base,tags,o){_hit(e,base*matchup(e,tags),tags,o)};
+const _kill=kill;
+kill=function(e){
+  if(e.dead)return;
+  const key=e.boss?e.name:e.key;
+  G.beast[key]=(G.beast[key]||0)+1;
+  _kill(e);
+  qProgress('kills',1);
+  if(e.boss){qProgress('bosses',1);dropLegend(e.x-50,e.y);if(!e.final&&!e.secret)G.routeQ=1}
+};
+const _spawnBoss=spawnBoss;
+spawnBoss=function(B){
+  _spawnBoss(B);const e=G.enemies[G.enemies.length-1];
+  if(torment(1)){e.hp*=1.4;e.max*=1.4}
+  if(torment(5)){e.phase=1;e.spd*=1.2}
+};
+const _foeShot=foeShot;
+foeShot=function(x,y,a,s,d,from){_foeShot(x,y,a,torment(2)?s*1.35:s,d,from)};
+const _heal=heal;
+heal=function(v){_heal(torment(4)?v*.7:v)};
+
+/* ---- companions ---- */
+const allyData=id=>{SAVE.allies=SAVE.allies||{};return SAVE.allies[id]};
+const allyLevel=a=>Math.min(20,1+Math.floor(Math.sqrt(a.xp/60)));
+const allyFree=a=>allyLevel(a)-Object.values(a.t).reduce((s,x)=>s+x,0);
+const allyRank=k=>{const a=G&&G.ally&&allyData(G.ally.id);return a&&a.t[k]||0};
+function updateAlly(dt){
+  const m=G.ally;if(!m)return;const A=ALLIES[m.id],P=G.p,foes=nearest(m.x,m.y,A.range,1+allyRank('cleave')),foe=foes[0];
+  let goal=[P.x+55,P.y+10];
+  if(foe&&!A.shot&&Math.hypot(foe.x-P.x,foe.y-P.y)<260)goal=[foe.x,foe.y];
+  const dx=goal[0]-m.x,dy=goal[1]-m.y,d=Math.hypot(dx,dy);if(d>14){const s=Math.min(d,(d>400?900:230)*dt);m.x+=dx/d*s;m.y+=dy/d*s;m.face=dx>0?1:-1}
+  if((m.cd-=dt)>0)return;
+  if(!foe){m.cd=.15;return}
+  const dmg=(A.dmg+G.level*3)*(1+.2*allyRank('might'));
+  if(!A.shot&&Math.hypot(foe.x-m.x,foe.y-m.y)>A.reach+foe.r){m.cd=.1;return}
+  m.cd=A.cd/(1+.1*allyRank('speed'));G.cur='ally';
+  if(A.shot)for(const e of foes){const a=Math.atan2(e.y-m.y,e.x-m.x);G.shots.push({x:m.x,y:m.y-20,vx:Math.cos(a)*440,vy:Math.sin(a)*440,speed:440,life:1.1,age:0,dmg,tags:A.tags,status:{},pierce:0,shape:A.shot,c:'#ffe9a0',seen:new Set,src:'ally'})}
+  else{G.fx.push({type:'slash',x:m.x,y:m.y,a:Math.atan2(foe.y-m.y,foe.x-m.x),arc:2.4,r:A.reach+10*allyRank('cleave'),c:'#e8e0d0',t:.15,max:.15});for(const e of near(m.x,m.y,A.reach+10*allyRank('cleave')))hit(e,dmg,A.tags,{knock:14})}
+  G.cur=null;
+  const mend=(A.heal?.006:0)+.006*allyRank('mend');if(mend)heal(P.max*mend);
+}
+
+/* ---- per frame ---- */
+const _updateExt=updateExt;
+updateExt=function(dt){
+  _updateExt(dt);updateAlly(dt);
+  const P=G.p;
+  if((G.altarT-=dt)<=0){G.altarT=110;const left=Object.keys(ALTARS).filter(k=>!G.altars[k]);if(left.length){const a=rand(0,TAU);G.sites.push({type:'altar',k:pick(left),x:P.x+Math.cos(a)*300,y:P.y+Math.sin(a)*300,life:50});G.banner={s:'A cursed altar hums nearby',t:2.5}}}
+  for(const s of G.sites)if(s.type==='altar'){if(Math.hypot(P.x-s.x,P.y-s.y)<34){G.altarOpen=s.k;s.done=1}if((s.life-=dt)<=0)s.done=1}
+  if(torment(3)&&G.eliteT>27)G.eliteT=27;
+  qProgress('level',G.level,true);
+};
+
+/* ---- screens that wait their turn in the loop ---- */
+function pendingScreen(){
+  if(G.gearQ.length){gearChoice();return true}
+  const id=needsBranch();if(id){branchScreen(id);return true}
+  if(G.altarOpen){altarScreen();return true}
+  if(G.routeQ&&!G.boon){routeScreen();return true}
+  return false;
+}
+function branchScreen(id){
+  screen='branch';const A=ABILITIES[id],list=BRANCH[branchKind(A.type)];openedAt=performance.now();
+  show(`<h2>${A.icon} ${A.name}</h2><p class="sub">Rank 3: choose its path for this run.</p><div class="cards">${list.map(([n,d],i)=>`<button class="card" data-a="branch" data-v="${id}:${i}" style="--c:#7dff8a"><span class="ico">${A.icon}</span><span><b>${n}</b><span>${d}</span></span></button>`).join('')}</div>`);
+}
+/* bots and tests use this to answer every new choice */
+function autoChoose(){
+  while(G.gearQ.length){const q=G.gearQ.shift(),old=inSlot(GEAR[q.id].slot);if(!old||q.roll.tier>=G.gearRoll[old].tier)equip(q.id,q.roll);else G.scrap+=salvageValue(q.roll)}
+  let id;while((id=needsBranch()))pickBranch(id,Math.random()<.5?0:1);
+  G.altarOpen=0;
+  if(G.routeQ&&!G.boon){G.routeQ=0;ROUTES[pick(Object.keys(ROUTES))][3]()}
+  for(const k in G.gearRoll)if(G.gearRoll[k].tier<3)upgrade(k);
+}
+
+/* ---- camp, companions, bestiary and quest screens ---- */
+function campScreen(){
+  screen='camp';
+  const b=Object.entries(CAMP).map(([k,[i,n,d,c]])=>{const L=campLevel(k),cost=c*(L+1);return `<div class="box">${i} <b>${n}</b> ${L}/3<br>${d}<button data-a="build" data-v="${k}" ${L>=3||SAVE.embers<cost?'disabled':''}>${L>=3?'Fully built':`Build · ${cost} embers`}</button></div>`}).join('');
+  const al=Object.entries(ALLIES).map(([k,A])=>{const a=allyData(k);
+    if(!a)return `<div class="box">${A.icon} <b>${A.name}</b><br>${A.desc}<button data-a="recruit" data-v="${k}" ${SAVE.embers<A.cost?'disabled':''}>Recruit · ${A.cost} embers</button></div>`;
+    return `<div class="box">${A.icon} <b>${A.name}</b> level ${allyLevel(a)}<br>${A.desc}. ${allyFree(a)} point${allyFree(a)===1?'':'s'} free.
+    <div class="chips">${ALLY_TREE.map(([t,n,d,max])=>`<button data-a="allyUp" data-v="${k}:${t}" ${allyFree(a)<1||(a.t[t]||0)>=max?'disabled':''}>${n} ${a.t[t]||0}/${max} <small>${d}</small></button>`).join('')}</div>
+    <div class="row"><button class="${SAVE.ally===k?'on':''}" data-a="ally" data-v="${k}">${SAVE.ally===k?'Marching with you ✓':'Bring along'}</button><button data-a="allyReset" data-v="${k}">Reset talents</button></div></div>`}).join('');
+  show(`<h2>Camp</h2><p class="sub">${SAVE.embers} embers</p>${b}<h2>Companions</h2>${al}<button class="big" data-a="hub">Done</button>`);
+}
+function bestiary(){
+  screen='beast';
+  const row=(k,name,info)=>{const n=beastCount(k),next=BEAST_MARKS.find(m=>n<m);return `<div class="box"><b>${name}</b> · ${n} slain<br><span class="dim">${info}</span><br>${beastBonus(k)?`+${Math.round(beastBonus(k)*100)}% damage against it. `:''}${next?`Next bonus at ${next}.`:'Mastered.'}</div>`};
+  const foes=Object.keys(ENEMIES).map(k=>{const F=FACTIONS[FACTION_OF[k]];return row(k,(FOE_NAMES[k]||k).replace(/^./,c=>c.toUpperCase()),F?`${F[0]} · weak to ${F[1]}, resists ${F[2]}`:'')}).join('');
+  const bosses=Object.entries(WEAK).map(([n,w])=>`<div class="box"><b>${n}</b> · ${beastCount(n)} slain<br><span class="dim">Weak to ${w[0]}, resists ${w[1]}</span></div>`).join('');
+  show(`<h2>Bestiary</h2>${foes}<h2>Bosses</h2>${bosses}<button class="big" data-a="hub">Done</button>`);
+}
+function questScreen(){
+  screen='quests';
+  show(`<h2>Class quests</h2>${Object.entries(CLASSES).map(([c,C])=>{const q=qstate(c),A=ABILITIES['q_'+c],s=QLINE[q.step];return `<div class="box"><b style="color:${C.color}">${C.name}</b> · ${A.icon} ${A.name}<br><span class="dim">${A.desc}</span><br>${s?`Step ${q.step+1} of 3: ${s[2]} (${q.n}/${s[1]})`:'✅ Unlocked: it now appears on level-up cards'}</div>`}).join('')}<button class="big" data-a="hub">Done</button>`);
+}
+
+/* ---- camp menu, run ends, resume ---- */
+const tormentOpen=()=>SAVE.sandbox||!!SAVE.nightmareWon;
+const _extraHub=extraHub;
+extraHub=function(){
+  const t=tormentOpen();
+  return `<div class="row"><button data-a="camp">Camp</button><button data-a="quests">Quests</button><button data-a="beast">Bestiary</button></div>
+  ${t?`<p class="sub">Torment ranks</p><div class="chips">${TORMENT.map((r,i)=>`<button class="${SAVE.diff==='torment'+(i+1)?'on':''}" data-a="diff" data-v="torment${i+1}">${DIFFS['torment'+(i+1)].name} <small>${r}</small></button>`).join('')}</div>`:'<p class="sub">Win on Nightmare to open Torment ranks.</p>'}${_extraHub()}`;
+};
+const _endRun=endRun;
+endRun=function(){
+  if(G.banked)return G.banked;
+  SAVE.beast=SAVE.beast||{};for(const k in G.beast)SAVE.beast[k]=(SAVE.beast[k]||0)+G.beast[k];
+  if(G.ally){const a=allyData(G.ally.id);if(a)a.xp+=Math.round(G.t+G.kills/4)}
+  if(G.won&&(G.diff==='nightmare'||curDiff().torment))SAVE.nightmareWon=1;
+  return _endRun();
+};
+const _loadRun=loadRun;
+loadRun=function(){if(!_loadRun())return false;setPrestige(G.p.cls,G.heroPath||0);recalc();return true};
+
+menu.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v,guard=performance.now()-openedAt<350;
+  const again=(fn,scr)=>{const y=menu.scrollTop;fn();persist();scr();menu.scrollTop=y};
+  if(a==='camp')campScreen();
+  else if(a==='quests')questScreen();
+  else if(a==='beast')bestiary();
+  else if(a==='build')again(()=>{const L=campLevel(v),cost=CAMP[v][3]*(L+1);if(L<3&&SAVE.embers>=cost){SAVE.embers-=cost;(SAVE.camp=SAVE.camp||{})[v]=L+1}},campScreen);
+  else if(a==='recruit')again(()=>{const A=ALLIES[v];if(!allyData(v)&&SAVE.embers>=A.cost){SAVE.embers-=A.cost;SAVE.allies[v]={xp:0,t:{}};SAVE.ally=v}},campScreen);
+  else if(a==='ally')again(()=>{SAVE.ally=SAVE.ally===v?'':v},campScreen);
+  else if(a==='allyUp')again(()=>{const [k,t]=v.split(':'),x=allyData(k);if(allyFree(x)>0&&(x.t[t]||0)<ALLY_TREE.find(n=>n[0]===t)[3])x.t[t]=(x.t[t]||0)+1},campScreen);
+  else if(a==='allyReset')again(()=>{allyData(v).t={}},campScreen);
+  else if(a==='forge')forge();
+  else if(a==='reforge'){reroll(v);forge()}
+  else if(a==='upgrade'){upgrade(v);forge()}
+  else if(a==='pauseBack')pause();
+  else if(guard)return;
+  else if(a==='path'){choosePath(+v);resume()}
+  else if(a==='branch'){const [id,i]=v.split(':');pickBranch(id,+i);resume()}
+  else if(a==='gearNew'){const q=G.gearQ.shift();equip(q.id,q.roll);resume()}
+  else if(a==='gearOld'){const q=G.gearQ.shift();G.scrap+=salvageValue(q.roll);resume()}
+  else if(a==='altarYes'){takeAltar(v);resume()}
+  else if(a==='route'){ROUTES[v][3]();resume()}
+});
 </script>
 </body>
 </html>

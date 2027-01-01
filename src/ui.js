@@ -82,7 +82,7 @@ function pause(){
   ${Object.keys(G.gear).length?`<div class="box"><b>Gear</b><br>${Object.keys(G.gear).map(k=>`${GEAR[k].icon} <b style="color:${GEAR_RARITY[G.gear[k]][1]}">${GEAR[k].name}</b>: ${GEAR[k].desc}${G.gearRoll[k]?'. '+describe(G.gearRoll[k].stats):''}`).join('<br>')}</div>`:''}
   ${Object.keys(G.bossRelics).length?`<div class="box"><b>Spoils</b><br>${Object.keys(G.bossRelics).map(k=>`${BOSS_RELICS[k].icon} <b>${BOSS_RELICS[k].name}</b>: ${BOSS_RELICS[k].desc}`).join('<br>')}</div>`:''}
   ${setsBox()}
-  <button class="big" data-a="resume">Resume</button><div class="row"><button data-a="runTalents">Talents (${G.tempPoints})</button><button data-a="quit">End run</button></div>`);
+  <button class="big" data-a="resume">Resume</button><div class="row"><button data-a="runTalents">Talents (${G.tempPoints})</button><button data-a="forge">Forge (${G.scrap})</button><button data-a="quit">End run</button></div>`);
 }
 function runSummary(){
   const rows=Object.entries(G.dmg).sort((a,b)=>b[1]-a[1]),total=rows.reduce((s,x)=>s+x[1],0)||1,top=rows[0]?rows[0][1]:1;
@@ -230,6 +230,7 @@ function loop(now){
       update(dt,...axis());
       if(G.over)over();
       else if(G.story.length){resetInput();showStory()}
+      else if(pendingScreen()){resetInput()}
       else if(G.shopOpen){resetInput();shop()}
       else if(G.won&&!G.wonShown){G.wonShown=1;screen='won';show(`<h2>Victory!</h2><p>${curMap().bosses.at(-1).name} has fallen.</p><button class="big" data-a="resume">Keep fighting (endless)</button><button data-a="quit">Claim rewards</button>`)}
       else if(G.boon>0){resetInput();offerBossRelic()}
