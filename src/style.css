@@ -60,3 +60,12 @@ button[data-a=diff]{flex:1;font-size:13px}button[data-a=diff] small{display:bloc
 #boss,#hud.shifter #boss{left:14px;right:92px;width:auto;transform:none}#hud.shifter #boss{bottom:calc(86px + env(safe-area-inset-bottom))}#hud.shifter #dash{bottom:calc(84px + env(safe-area-inset-bottom))}
 #dash.left{left:14px;right:auto}#hud:has(#dash.left) #boss{left:92px;right:14px}
 .pets button{flex:1;font-size:20px;padding:6px 2px}.pets small,.daily small{display:block;font-size:10px;color:#a99fbc}.pets .on{border-color:#ffd76a;background:#4a3a24}.daily{border-color:#5ac8ff}
+
+#ult{position:absolute;right:14px;bottom:calc(100px + env(safe-area-inset-bottom));width:66px;height:66px;margin:0;border-radius:50%;font-size:28px;border:2px solid #6a5a86;pointer-events:auto;touch-action:none;z-index:2;background:conic-gradient(#ffb020 var(--p,0%),#140f1ecc 0)}
+#ult.ready{border-color:#fff;box-shadow:0 0 16px #ffb020}#hud.shifter #ult{bottom:calc(160px + env(safe-area-inset-bottom))}#ult.left{left:14px;right:auto}
+#acts{position:absolute;left:10px;bottom:calc(100px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px;pointer-events:auto;z-index:2}#acts.right{left:auto;right:90px}
+#acts button{margin:0;padding:5px 8px;font-size:12px;background:#140f1ecc;border:2px solid #6a5a86;border-radius:10px;color:#fff;touch-action:none}#acts button:disabled{opacity:.4}#acts .pips{font-size:14px;letter-spacing:2px;text-shadow:0 0 4px #000}
+#quest{position:absolute;left:0;right:0;top:calc(112px + env(safe-area-inset-top));text-align:center;font-size:12px;font-weight:700;color:#ffd76a;text-shadow:0 1px 3px #000;pointer-events:none}
+.chips{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:4px 0}.chips button{margin:0;padding:6px 8px;font-size:12px}.chips .on{border-color:#ffd76a;background:#4a3a24}
+.cardwrap{position:relative}.cardwrap .card{width:100%}.cardwrap .lock{position:absolute;right:4px;top:4px;margin:0;padding:3px 7px;font-size:13px;width:auto;opacity:.6}.cardwrap .lock.on{opacity:1;border-color:#ffd76a}
+.opts{background:#0005;border:1px solid #4a3d66;border-radius:10px;padding:8px;margin:8px 0}.opts summary{cursor:pointer;font-weight:700;font-size:13px}

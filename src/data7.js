@@ -43,23 +43,34 @@ function daily(){
   next(1);return{date,cls:pickFrom(CLASSES),map:pickFrom(MAPS),twist:pickFrom(TWISTS)};
 }
 const dailyBest=()=>SAVE.daily&&SAVE.daily.date===daily().date?SAVE.daily.best:0;
+function weekly(){
+  const week=Math.floor((Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5)+3)/7);
+  let h=week>>>0;const next=n=>{h=(Math.imul(h^(h>>>15),2246822519)+374761393)>>>0;return (h>>>7)%n};
+  const pickFrom=o=>{const k=Object.keys(o);return k[next(k.length)]};
+  next(1);const cls=pickFrom(CLASSES),map=pickFrom(MAPS),a=pickFrom(TWISTS);let b=a;while(b===a)b=pickFrom(TWISTS);
+  return{week,cls,map,twist:a,twists:[a,b]};
+}
+const weeklyBest=()=>SAVE.weekly&&SAVE.weekly.week===weekly().week?SAVE.weekly.best:0;
 function setupDaily(d){
   G.daily=d;G.map=d.map;G.diff='normal';
-  if(d.twist==='glass')add(G.boons,{dmg:.6,hpPct:-.5});
-  if(d.twist==='famine')add(G.boons,{healing:-.7});
-  if(d.twist==='bounty')add(G.boons,{xp:1,foeHp:.5});
-  if(d.twist==='armory')Object.keys(GEAR).sort(()=>Math.random()-.5).slice(0,3).forEach(k=>G.gear[k]=1);
+  for(const t of d.twists||[d.twist]){
+  if(t==='glass')add(G.boons,{dmg:.6,hpPct:-.5});
+  if(t==='famine')add(G.boons,{healing:-.7});
+  if(t==='bounty')add(G.boons,{xp:1,foeHp:.5});
+  if(t==='armory')Object.keys(GEAR).sort(()=>Math.random()-.5).slice(0,3).forEach(k=>G.gear[k]=1);
+  }
   recalc();G.p.hp=G.p.max;
 }
-const twist=k=>G.daily&&G.daily.twist===k;
+const twist=k=>G.daily&&(G.daily.twists||[G.daily.twist]).includes(k);
 function scoreDaily(){
   if(!G.daily)return 0;const score=Math.round(G.kills+G.t*5+G.bossDown*500);
+  if(G.daily.week){if(!SAVE.weekly||SAVE.weekly.week!==G.daily.week||score>SAVE.weekly.best)SAVE.weekly={week:G.daily.week,best:score};return score}
   if(!SAVE.daily||SAVE.daily.date!==G.daily.date||score>SAVE.daily.best)SAVE.daily={date:G.daily.date,best:score};
   return score;
 }
 
 /* ---- things worth walking to ---- */
-const SITES={chest:{r:26,color:'#ffcf4a'},ruin:{r:55,color:'#8ad4ff',time:2},bramble:{r:85,color:'#c0485a'}};
+const SITES={chest:{r:26,color:'#ffcf4a'},ruin:{r:55,color:'#8ad4ff',time:2},bramble:{r:85,color:'#c0485a'},merchant:{r:40,color:'#ffd76a'}};
 function updateSites(dt){
   const P=G.p;
   if((G.siteT-=dt)<=0){G.siteT=16;
@@ -69,7 +80,8 @@ function updateSites(dt){
     const d=Math.hypot(P.x-s.x,P.y-s.y);
     if(d>1600)s.done=1;
     else if(s.type==='chest'){if(d<SITES.chest.r+P.r){s.done=1;G.chest=(G.chest||0)+1;snd('level')}}
-    else if(s.type==='ruin'){if(d<SITES.ruin.r){s.hold+=dt;if(s.hold>=2){s.done=1;for(let i=0;i<10;i++)G.gems.push({x:s.x+rand(-60,60),y:s.y+rand(-60,60),v:1+Math.floor(G.t/120)});G.gems.push({x:s.x,y:s.y+30,food:1});ring(s.x,s.y,130,'#8ad4ff');snd('level');text(s.x,s.y-40,'Ruins searched','#8ad4ff',1)}}else s.hold=Math.max(0,s.hold-dt)}
+    else if(s.type==='ruin'){if(d<SITES.ruin.r){s.hold+=dt;if(s.hold>=2){s.done=1;for(let i=0;i<10;i++)G.gems.push({x:s.x+rand(-60,60),y:s.y+rand(-60,60),v:1+Math.floor(G.t/120)});G.gems.push({x:s.x,y:s.y+30,food:1});ring(s.x,s.y,130,'#8ad4ff');snd('level');G.ruins++;text(s.x,s.y-40,'Ruins searched','#8ad4ff',1)}}else s.hold=Math.max(0,s.hold-dt)}
+    else if(s.type==='merchant'){const near_=d<40;if(near_&&!s.inside)G.shopOpen=1;s.inside=near_;if((s.life-=dt)<=0)s.done=1}
     else if((s.tick-=dt)<=0){s.tick=.6;if(d<SITES.bramble.r)hurt(4+G.t/60,null,'brambles');G.cur='other';for(const e of near(s.x,s.y,SITES.bramble.r))hit(e,8+G.t/20,['Nature']);G.cur=null}
   }
   G.sites=G.sites.filter(s=>!s.done);

@@ -240,6 +240,102 @@ def sythra():
     mirror(g, B, [(6, 142), (18, 140), (14, 172), (8, 160)], BONE, BONE)
     save(g, 'Sythra the Glass Widow')
 
+def charger():
+    g = canvas(27); hide = ramp('#4a3a4e', '#b090b8'); c = 48
+    mirror(g, c, [(8, 72), (20, 72), (21, 96), (8, 96)], hide, BRONZE)
+    g.poly([(c - 30, 46), (c, 34), (c + 30, 46), (c + 24, 78), (c - 24, 78)], hide, BRONZE, .7)
+    for x in (-20, -10, 0, 10, 20): g.poly([(c + x - 5, 42), (c + x + 5, 42), (c + x, 24)], BONE, BONE)
+    g.oval([c - 18, 50, c + 18, 88], hide, BRONZE)
+    mirror(g, c, [(12, 58), (34, 44), (40, 26), (32, 40), (16, 48)], BONE, BONE)
+    eyes(g, c, 66, 8, '#ff5030', 2)
+    g.oval([c - 10, 72, c + 10, 86], ramp('#8a5060', '#f0a0b0')); g.px(c - 4, 79, '#201018'); g.px(c + 4, 79, '#201018')
+    fangs(g, c, 85, (-12, 12), -11)
+    save(g, 'charger')
+
+def mender():
+    g = canvas(28); robe = ramp('#2a5a2a', '#a8e878'); c = 48
+    g.tatters(robe, GOLD, 62, 20, n=7, low=96, c=c)
+    g.poly([(c - 12, 44), (c + 12, 44), (c + 10, 66), (c - 10, 66)], robe, GOLD, .5)
+    g.pair([(8, 46), (17, 46), (25, 66), (18, 68), (10, 58)], robe, GOLD, .6, c=c)
+    g.oval([c - 10, 26, c + 10, 46], ramp('#6a7a4a', '#c8d8a0'), GOLD)
+    eyes(g, c, 35, 4, '#fff070', 1)
+    g.poly([(c - 16, 30), (c, 10), (c + 16, 30), (c, 25)], robe, GOLD)
+    g.line([(c - 26, 28), (c - 24, 96)], WOOD, 3, BRONZE); g.gem(c - 26, 20, 6, '#a0ff60', 14)
+    g.gem(c, 55, 4, '#a0ff60', 4)
+    save(g, 'mender')
+
+def caller():
+    g = canvas(29); robe = ramp('#5a1430', '#d04878'); c = 48
+    g.pair([(10, 34), (30, 44), (32, 88), (22, 78), (18, 96), (8, 66)], ramp('#2a0c1c', '#6a2048'), BRONZE, .9, c=c)
+    g.tatters(robe, BRONZE, 60, 18, n=6, low=96, c=c)
+    g.poly([(c - 13, 40), (c + 13, 40), (c + 9, 66), (c - 9, 66)], robe, BRONZE, .5)
+    g.poly([(c, 12), (c + 14, 26), (c + 13, 44), (c, 38), (c - 13, 44), (c - 14, 26)], robe, BRONZE, .5)
+    g.poly([(c - 8, 26), (c + 8, 26), (c + 6, 38), (c, 42), (c - 6, 38)], DARK); eyes(g, c, 31, 4, '#ff60a0', 1)
+    mirror(g, c, [(8, 24), (22, 6), (18, 24)], BONE, BONE)
+    for s in (-1, 1): g.oval([c + s * 30 - 8, 52, c + s * 30 + 8, 68], BONE, BONE); eyes(g, c + s * 30, 59, 3, '#ff3060', 1)
+    g.gem(c, 52, 5, '#ff4080', 8)
+    save(g, 'caller')
+
+def mirefang():
+    g = canvas(37, True); skin = ramp('#1e4a48', '#68c8b0'); belly = ramp('#6a8a88', '#e0f8f0')
+    mirror(g, B, [(40, 120), (86, 110), (90, 150), (74, 176), (86, 182), (44, 182)], skin, SILVER, .4)
+    g.oval([B - 62, 66, B + 62, 178], skin, SILVER)
+    g.oval([B - 38, 118, B + 38, 176], belly, SILVER)
+    for s in (-1, 1):
+        g.oval([B + s * 38 - 22, 46, B + s * 38 + 22, 90], skin, SILVER)
+        g.gem(B + s * 38, 68, 11, '#ffe060', 6)
+    g.poly([(B - 54, 104), (B, 116), (B + 54, 104), (B + 40, 132), (B, 142), (B - 40, 132)], DARK, SILVER)
+    fangs(g, B, 108, (-42, -28, 28, 42), 24); fangs(g, B, 134, (-18, 0, 18), -14)
+    for x, y in ((-22, 60), (0, 52), (22, 60), (-50, 100), (52, 102)): g.gem(B + x, y, 5, '#60ffe0', 3)
+    save(g, 'Mirefang')
+
+def bride():
+    g = canvas(38, True); dress = ramp('#4a6a82', '#e8f8ff'); weed = ramp('#123a34', '#3a9a80')
+    g.pair([(14, 40), (44, 60), (62, 150), (44, 132), (40, 170), (22, 110)], weed, SILVER, .9, c=B)
+    g.tatters(dress, SILVER, 116, 44, n=9, low=188, c=B)
+    g.poly([(B - 20, 72), (B + 20, 72), (B + 13, 110), (B + 30, 148), (B - 30, 148), (B - 13, 110)], dress, SILVER, .8)
+    g.pair([(16, 78), (28, 76), (50, 108), (64, 130), (52, 132), (34, 104), (18, 94)], dress, SILVER, .5, c=B)
+    g.oval([B - 18, 36, B + 18, 76], ramp('#6a8a9a', '#d8f0f0'), SILVER)
+    mirror(g, B, [(4, 52), (13, 50), (12, 60), (5, 60)], DARK); eyes(g, B, 55, 8, '#80ffff', 2)
+    g.line([(B - 5, 68), (B + 5, 68)], DARK, 2)
+    g.pair([(8, 34), (22, 44), (26, 92), (18, 80), (16, 56)], weed, None, 1, c=B)
+    g.poly([(B - 22, 36), (B - 18, 14), (B - 8, 28), (B, 6), (B + 8, 28), (B + 18, 14), (B + 22, 36)], SILVER, SILVER)
+    for y in (24, 90): g.gem(B, y, 6, '#80f0ff', 10)
+    for s in (-1, 1): g.gem(B + s * 60, 128, 7, '#80f0ff', 10)
+    save(g, 'The Drowned Bride')
+
+def hrimgar():
+    g = canvas(39, True); ice = ramp('#2a5a8a', '#d8f8ff'); skin = ramp('#3a4a6a', '#a8c0e0')
+    mirror(g, B, [(10, 130), (40, 130), (46, 182), (12, 182)], skin, SILVER)
+    g.tatters(ramp('#16223a', '#4a6aa0'), SILVER, 116, 32, n=7, low=170, c=B)
+    g.poly([(B - 46, 62), (B, 50), (B + 46, 62), (B + 30, 124), (B - 30, 124)], skin, SILVER, .4)
+    mirror(g, B, [(40, 66), (66, 84), (74, 130), (76, 156), (52, 156), (46, 112), (32, 92)], skin, SILVER)
+    mirror(g, B, [(24, 58), (62, 42), (80, 78), (58, 90), (34, 78)], ice, SILVER)
+    mirror(g, B, [(38, 52), (52, 14), (56, 50)], ice, SILVER); mirror(g, B, [(58, 52), (82, 22), (74, 62)], ice, SILVER)
+    g.gem(B, 92, 13, '#60e0ff', 16)
+    g.poly([(B - 20, 30), (B, 20), (B + 20, 30), (B + 22, 54), (B, 66), (B - 22, 54)], skin, SILVER)
+    eyes(g, B, 41, 9, '#a0ffff', 2)
+    g.poly([(B - 18, 52), (B, 60), (B + 18, 52), (B + 12, 84), (B + 4, 72), (B, 96), (B - 4, 72), (B - 12, 84)], ice, SILVER)
+    g.poly([(B - 20, 28), (B - 24, 4), (B - 10, 20), (B, 0), (B + 10, 20), (B + 24, 4), (B + 20, 28)], ice, SILVER)
+    g.line([(B + 82, 60), (B + 74, 184)], WOOD, 7, SILVER)
+    g.poly([(B + 56, 44), (B + 92, 30), (B + 92, 86), (B + 62, 72)], ice, SILVER)
+    save(g, 'Hrimgar the Frost Tyrant')
+
+def hollow():
+    g = canvas(40, True); void = ramp('#0c0618', '#4a2a80')
+    for s in (-1, 1):
+        for tip in ((88, 40), (92, 100), (80, 160)): g.line([(B + s * 20, 90), (B + s * 60, tip[1] - 20), (B + s * tip[0], tip[1])], void, 8, GOLD)
+    g.tatters(void, GOLD, 100, 52, n=11, low=196, c=B)
+    g.poly([(B - 34, 54), (B + 34, 54), (B + 22, 130), (B - 22, 130)], void, GOLD, .9)
+    mirror(g, B, [(22, 54), (58, 38), (72, 76), (50, 80)], void, GOLD)
+    g.oval([B - 22, 16, B + 22, 60], DARK, GOLD)
+    eyes(g, B, 36, 9, '#ffffff', 3)
+    g.poly([(B - 30, 22), (B - 38, 0), (B - 18, 12), (B - 10, 0), (B, 10), (B + 10, 0), (B + 18, 12), (B + 38, 0), (B + 30, 22)], GOLD, GOLD)
+    g.gem(B, 92, 16, '#b060ff', 24)
+    for x, y in ((-46, 120), (46, 120), (-70, 60), (70, 60)): g.gem(B + x, y, 6, '#e0a0ff', 8)
+    save(g, 'The Hollow King')
+
 if __name__ == '__main__':
+    for f in (charger, mender, caller, mirefang, bride, hrimgar, hollow): f()
     OUT.mkdir(exist_ok=True)
     for f in (imp, bat, brute, hexer, tick, knight, grubmaw, matron, vorlag, cinderjaw, regent, sythra): f()

@@ -47,6 +47,7 @@ function recalc(){
   for(const id in G.relics)add(S,RELICS[id].stats,G.relics[id]);
   add(S,G.boons);
   for(const k in G.bossRelics)add(S,BOSS_RELICS[k].stats);
+  extraStats(S);
   const tc=tagCounts();G.syn=[];
   for(const t in SYNERGIES)for(const [n,d,s] of SYNERGIES[t])if((tc[t]||0)>=n){add(S,s);G.syn.push([t,n,d])}
   if(P.hero)add(S,C.prestige.stats);
@@ -160,6 +161,7 @@ function hit(e,base,tags,o={}){
   let cc=.05+st('crit')+(chilled?st('f_shatter'):0);
   const isDot=o.dot, crit=(!isDot||st('f_dotCrit'))&&Math.random()<cc;
   let d=base*BAL[G.p.cls][0]*m*(crit?1.6+st('critDmg'):1)*rand(.9,1.1);
+  if(!isDot)d=combo(e,d,tags);
   if(e.shield>0){const s=Math.min(e.shield,d);e.shield-=s;d-=s}
   {const k=G.cur||'other';G.dmg[k]=(G.dmg[k]||0)+Math.max(0,Math.min(d,e.hp))}
   e.hp-=d;e.flash=.08;if(!isDot)snd(crit?'crit':'hit');
@@ -190,7 +192,7 @@ function dot(e,kind,dps,tags,time){
 function heal(v){v*=1+st('healing');const over=G.p.hp+v-G.p.max;G.p.hp=Math.min(G.p.max,G.p.hp+v);if(over>0&&st('f_overheal'))G.barrier=Math.min(G.p.max*.4,G.barrier+over)}
 let chainDepth=0;
 function kill(e){
-  if(e.dead)return;e.dead=true;G.kills++;
+  if(e.dead)return;e.dead=true;G.kills++;onKill(e);
   if(st('f_shards'))G.shards++;
   if(st('f_killHeal'))heal(1);
   if(st('frenzy'))G.frenzy=Math.min(20,G.frenzy+1);
@@ -302,7 +304,7 @@ function updateAbilities(dt){
     if(a.cd<=0){
       const nz=G.zones.length,ns=G.shots.length,done=cast(id,o);
       for(let i=nz;i<G.zones.length;i++)G.zones[i].src=id;for(let i=ns;i<G.shots.length;i++)G.shots[i].src=id;
-      if(done){a.cd=o.cd/(1+haste());if(st('f_echo')&&o.type!=='drain'&&Math.random()<st('f_echo'))a.cd=.18}
+      if(done){P.atk=.18;onCast(id,o);a.cd=o.cd/(1+haste());if(st('f_echo')&&o.type!=='drain'&&Math.random()<st('f_echo'))a.cd=.18}
       else a.cd=.2;
     }
   }
@@ -311,19 +313,19 @@ function updateAbilities(dt){
 /* ---- spawning ---- */
 function spawnEnemy(key,elite){
   const E=ENEMIES[key],a=rand(0,TAU),d=G.viewR+rand(20,90),m=G.t/60;
-  const hp=E.hp*(1+m*.28+m*m*.035)*(1+ramp()*.14)*curDiff().hp*(1+st('foeHp'))*(elite?9:1);
-  const e={key,x:G.p.x+Math.cos(a)*d,y:G.p.y+Math.sin(a)*d,hp,max:hp,spd:E.spd*rand(.9,1.1)*(twist('swift')?1.3:1),dmg:E.dmg*(1+m*.09)*(1+ramp()*.06)*curDiff().dmg,r:E.r*(elite?1.6:1),xp:E.xp*(elite?8:1),color:E.color,ranged:E.ranged,bomber:E.bomber,dot:{},chill:0,freeze:0,flash:0,cd:rand(1,3),elite,shield:0};
-  if(elite){e.affix=pick(['Shielded','Swift','Vampiric']);if(e.affix==='Shielded')e.shield=hp*.5;if(e.affix==='Swift')e.spd*=1.5}
+  const hp=E.hp*(1+m*.28+m*m*.035)*(1+ramp()*.14)*curDiff().hp*(1+st('foeHp'))*pressure('hp')*(elite?9:1);
+  const e={key,x:G.p.x+Math.cos(a)*d,y:G.p.y+Math.sin(a)*d,hp,max:hp,spd:E.spd*rand(.9,1.1)*(twist('swift')?1.3:1),dmg:E.dmg*(1+m*.09)*(1+ramp()*.06)*curDiff().dmg*pressure('dmg'),r:E.r*(elite?1.6:1),xp:E.xp*(elite?8:1),color:E.color,ranged:E.ranged,bomber:E.bomber,dot:{},chill:0,freeze:0,flash:0,cd:rand(1,3),elite,shield:0};
+  if(elite){e.affix=pick(['Shielded','Swift','Vampiric','Splitting','Warding','Blinking']);if(e.affix==='Shielded')e.shield=hp*.5;if(e.affix==='Swift')e.spd*=1.5}
   G.enemies.push(e);
 }
 function spawnBoss(B){
   const a=rand(0,TAU);
-  G.enemies.push({key:'boss',boss:1,final:B.final,name:B.name,x:G.p.x+Math.cos(a)*G.viewR,y:G.p.y+Math.sin(a)*G.viewR,hp:B.hp*curDiff().hp*(G.bossIdx?1.5:1.15),max:B.hp*curDiff().hp*(G.bossIdx?1.5:1.15),spd:B.spd,dmg:B.dmg*curDiff().dmg,r:B.r,xp:B.hp/25,color:B.color,dot:{},chill:0,freeze:0,flash:0,cd:3,shield:0,pattern:0});
+  G.enemies.push({key:'boss',boss:1,final:B.final,name:B.name,x:G.p.x+Math.cos(a)*G.viewR,y:G.p.y+Math.sin(a)*G.viewR,hp:B.hp*curDiff().hp*(G.bossIdx?1.5:1.15)*pressure('hp'),max:B.hp*curDiff().hp*(G.bossIdx?1.5:1.15)*pressure('hp'),spd:B.spd,dmg:B.dmg*curDiff().dmg*pressure('dmg'),r:B.r,xp:B.hp/25,color:B.color,dot:{},chill:0,freeze:0,flash:0,cd:3,shield:0,pattern:0});
   G.banner={s:B.name+' approaches!',t:3};G.shake=.5;snd('boss');
   G.enemies[G.enemies.length-1].style=B.style;
 }
 function spawner(dt){
-  const B=curMap().bosses[G.bossIdx];
+  const B=nextBoss();
   if(B&&G.t>=B.at){spawnBoss(B);G.bossIdx++}
   G.spawnT-=dt;G.eliteT-=dt;
   const avail=Object.keys(ENEMIES).filter(k=>ENEMIES[k].from<=G.t);
@@ -343,6 +345,7 @@ function hurt(v,src,by){
   if(G.barrier>0){const a=Math.min(G.barrier,d);G.barrier-=a;d-=a;text(P.x,P.y-30,'ABSORB','#8ad4ff');if(d<=0)return}
   G.lastHit=by||(src?(src.boss?src.name:'a '+(FOE_NAMES[src.key]||src.key)):'a stray blow');
   snd('hurt');P.hp-=d;G.shake=Math.max(G.shake,.2);text(P.x,P.y-30,'-'+Math.round(d),'#ff6b6b',1);
+  G.hurtT=G.t;
   if(src){if(st('thorns'))hit(src,st('thorns'),['Physical']);if(src.affix==='Vampiric')src.hp=Math.min(src.max,src.hp+d*8)}
   if(P.hp<=0){
     if(st('f_secondWind')&&!G.wind){G.wind=true;P.hp=P.max/2;P.inv=2;ring(P.x,P.y,200,'#ffe14a');for(const e of near(P.x,P.y,200))hit(e,80,['Area'],{knock:90});G.banner={s:'Last Stand!',t:2}}
@@ -387,8 +390,8 @@ function update(dt,mx,my){
   P.walk=(mx||my)?P.walk+dt*10:0;
   if(st('regen'))heal(st('regen')*dt);
   if(st('barrier')&&(G.barT-=dt)<=0){G.barT=8;G.barrier=Math.max(G.barrier,st('barrier'))}
-  G.frenzy=Math.max(0,G.frenzy-dt*2);
-  spawner(dt);updateEvents(dt);updateSites(dt);updatePet(dt);
+  G.frenzy=Math.max(0,G.frenzy-dt*2);P.atk=(P.atk||0)-dt;
+  spawner(dt);updateEvents(dt);updateSites(dt);updatePet(dt);updateExt(dt);
   // enemies
   const grid=new Map();
   for(const e of G.enemies){
@@ -497,9 +500,9 @@ function checkUnlock(){
 function endRun(){
   if(G.banked)return G.banked;
   const m=meta(G.p.cls);
-  const cxp=Math.round((G.kills*.5+G.t*1.5+G.bossDown*350+G.level*20+(G.won?1500:0))*(1+st('classXp'))*curDiff().reward), embers=Math.floor((G.kills/15+G.t/10+G.bossDown*40+(G.won?200:0))*curDiff().reward);
+  const cxp=Math.round((G.kills*.5+G.t*1.5+G.bossDown*350+G.level*20+(G.won?1500:0))*(1+st('classXp'))*curDiff().reward*modMult()), embers=Math.floor((G.kills/15+G.t/10+G.bossDown*40+(G.won?200:0))*curDiff().reward*modMult());
   const from=m.level,pts=gainClassXp(G.p.cls,cxp),hero=heroCheck(G.p.cls);m.best=Math.max(m.best,Math.floor(G.t));SAVE.embers+=embers;persist();
-  const score=scoreDaily();
+  const score=scoreDaily();scoreEndless();clearRun();
   if(G.pet){SAVE.pets=SAVE.pets||{};SAVE.pets[G.pet.id]=petXp(G.pet.id)+Math.round(G.t)}
   const goals=checkGoals();persist();
   return G.banked={pts,embers,cxp,from,hero,goals,score};
@@ -535,12 +538,14 @@ function cardPool(){
     const q=rarity(),sc=Object.fromEntries(Object.entries(s).map(([n,v])=>[n,+(v*q[1]).toFixed(3)]));
     out.push({key:k,w:.7,kind:'Boon',icon,title:name,desc:describe(sc),tags:[],rar:q,do(){add(G.boons,sc)}});
   }
+  classCards(out);
   const r=rarity();
   out.push({key:'talent',w:4,kind:'Talent Insight',icon:'✨',title:`+${r[1]>2?3:r[1]>1?2:1} Talent Point`,desc:'Spend in your talent trees for this run only.',tags:[],rar:r,do(){G.tempPoints+=r[1]>2?3:r[1]>1?2:1}});
   return out;
 }
 function drawCards(){
   const pool=cardPool().filter(c=>!G.banned[c.key]),out=[];
+  if(G.locked){const i=pool.findIndex(c=>c.key===G.locked);if(i>=0)out.push(...pool.splice(i,1))}
   // evolutions are always offered, never left to chance
   for(let i=0;i<pool.length&&out.length<3;i++)if(pool[i].kind==='EVOLUTION')out.push(...pool.splice(i--,1));
   while(out.length<3&&pool.length){

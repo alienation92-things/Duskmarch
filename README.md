@@ -20,3 +20,13 @@ Edit files in `src/`, then run `python3 build.py` to rebuild `duskmarch.html`.
 ## Install on a phone
 
 `build.py` also writes an installable, offline-capable copy to `docs/`. To host it, enable GitHub Pages for the `main` branch, folder `/docs`, then open the page on your phone and choose "Add to Home Screen".
+
+## Added systems
+Ultimates (Q), status combos, elite traits, relic sets, gear rarities, legacy perks, talent loadouts, card lock,
+class mechanics (Rogue combo points, Warlock soul shards Z/X, Druid form mastery), a second starting skill,
+the Frozen Marsh, a secret boss, merchant, side quests, story scenes, endless mode, weekly challenge,
+difficulty modifiers and run resume. New code lives mostly in `src/ext.js` and `src/data9.js`.
+
+## Balance test
+`python3 build.py && python3 tools/balance.py` plays bot runs for every class (needs Playwright with Chromium).
+Class numbers are in `src/data8.js`.

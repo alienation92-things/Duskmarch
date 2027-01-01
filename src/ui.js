@@ -20,9 +20,11 @@ function hub(){
   <b style="color:${C.prestige.color}">Hero class: ${C.prestige.name}</b> ${h?'Unlocked. Ascend at run level 12.':'Reach class level 8 and slay a boss to unlock.'}<br><span class="dim">${C.prestige.desc}</span></div>
   <div class="row pets">${[['','🚫','No pet'],...Object.entries(PETS).map(([k,v])=>[k,v.icon,v.name])].map(([k,i,n])=>`<button class="${(SAVE.pet||'')===k?'on':''}" data-a="pet" data-v="${k}">${i}<small>${n}${k?' '+petLevel(k):''}</small></button>`).join('')}</div>
   ${PETS[SAVE.pet]?`<p class="sub">${PETS[SAVE.pet].desc}. It levels up as you play.</p>`:''}
+  ${extraHub()}
   <button class="big" data-a="start">Begin the March</button>
   ${(d=>`<button class="daily" data-a="daily"><b>Daily challenge: ${TWISTS[d.twist].name}</b><small>${CLASSES[d.cls].name} · ${MAPS[d.map].name} · ${TWISTS[d.twist].desc}${dailyBest()?' · Best '+dailyBest():''}</small></button>`)(daily())}
   <div class="row"><button data-a="talents">Talents (${m.points} pts)</button><button data-a="vault">Vault (${SAVE.embers} 🔥)</button></div>
+  ${weeklyButton()}
   <div class="row"><button data-a="goals">Goals</button><button data-a="backup">Backup</button><button data-a="help">How to play</button><button data-a="sandbox">Sandbox: ${SAVE.sandbox?'ON':'off'}</button><button data-a="settings">Settings</button></div>`);
 }
 let picked=null;
@@ -45,6 +47,7 @@ function talents(inRun){
   <div class="dock"><div class="info">${key?'<i>KEYSTONE</i>':''}<b>${name} ${r}/${max}</b>${key?`<strong>${key.text}</strong>`:''}<span>${text(node)}</span></div>
   <button class="big" data-a="learn" data-v="${id}" ${ok?'':'disabled'}>${ok?'Learn':why}</button>
   <div class="row">${inRun?'<button data-a="resume">Back to battle</button>':'<button data-a="respec">Reset all (free)</button><button data-a="hub">Done</button>'}</div></div>`,'wide');
+  if(!inRun)menu.querySelector('.panel').insertAdjacentHTML('beforeend',loadoutBar(cls));
   if(same)menu.scrollTop=old;
   // lines from each talent to the one it requires
   const box=menu.querySelector('.graph'),svg=box.querySelector('svg'),at=k=>box.querySelector(`[data-v="${k}"]`),B=box.getBoundingClientRect();
@@ -62,7 +65,7 @@ let cards=[],banishMode=false,openedAt=0;
 function levelUp(chest){
   screen='cards';banishMode=false;G.fromChest=chest;cards=drawCards();openedAt=performance.now();snd('event');drawLevel();
 }
-function drawLevel(){
+function drawLevelOld(){
   show(`<h2>${G.fromChest?'Treasure!':'Level '+G.level}</h2><p class="sub">${banishMode?'Pick a card to banish for this run':'Choose one'}</p>
   <div class="cards">${cards.map((c,i)=>`<button class="card ${c.ascended?'asc':''}" data-a="card" data-v="${i}" style="--c:${c.rar?c.rar[2]:c.ascended?CLASSES[G.p.cls].prestige.color:'#c9c3b5'}"><span class="ico">${c.icon}</span><span><small>${c.kind}${c.rar&&c.rar[1]>1?' · '+c.rar[0]:''}</small><b>${c.title}</b><span>${c.desc}</span><span>${tags(c.tags)}</span></span></button>`).join('')}</div>
   <div class="row"><button data-a="reroll">Reroll (${G.rerolls})</button><button data-a="banish" class="${banishMode?'on':''}">Banish (${G.banishes})</button><button data-a="skip">Skip (+heal)</button></div>`);
@@ -76,8 +79,9 @@ function pause(){
   show(`<h2>Paused</h2><p class="sub">${G.p.hero?CLASSES[G.p.cls].prestige.name:CLASSES[G.p.cls].name} · Level ${G.level} · ${fmt(G.t)}</p>
   <div class="box"><b>Build</b><br>${Object.entries(G.abil).map(([k,a])=>`${ABILITIES[k].icon} ${a.evo?evoName(k,a):ABILITIES[k].name+' '+a.rank}`).join(' · ')}<br>${Object.entries(G.relics).map(([k,n])=>`${RELICS[k].icon} ${RELICS[k].name} ${n}`).join(' · ')}</div>
   <div class="box"><b>Synergies</b><br>${G.syn.map(([t,n,d])=>`<i class="tag" style="--c:${TAG_COLORS[t]}">${t} ${n}</i> ${d}`).join('<br>')||'<span class="dim">None yet. Stack matching tags.</span>'}<div>${Object.entries(tagCounts()).map(([t,n])=>`<i class="tag" style="--c:${TAG_COLORS[t]}">${t} ${n}</i>`).join('')}</div></div>
-  ${Object.keys(G.gear).length?`<div class="box"><b>Gear</b><br>${Object.keys(G.gear).map(k=>`${GEAR[k].icon} <b>${GEAR[k].name}</b>: ${GEAR[k].desc}`).join('<br>')}</div>`:''}
+  ${Object.keys(G.gear).length?`<div class="box"><b>Gear</b><br>${Object.keys(G.gear).map(k=>`${GEAR[k].icon} <b style="color:${GEAR_RARITY[G.gear[k]][1]}">${GEAR[k].name}</b>: ${GEAR[k].desc}${G.gearRoll[k]?'. '+describe(G.gearRoll[k].stats):''}`).join('<br>')}</div>`:''}
   ${Object.keys(G.bossRelics).length?`<div class="box"><b>Spoils</b><br>${Object.keys(G.bossRelics).map(k=>`${BOSS_RELICS[k].icon} <b>${BOSS_RELICS[k].name}</b>: ${BOSS_RELICS[k].desc}`).join('<br>')}</div>`:''}
+  ${setsBox()}
   <button class="big" data-a="resume">Resume</button><div class="row"><button data-a="runTalents">Talents (${G.tempPoints})</button><button data-a="quit">End run</button></div>`);
 }
 function runSummary(){
@@ -225,6 +229,8 @@ function loop(now){
     if(screen==='run'){
       update(dt,...axis());
       if(G.over)over();
+      else if(G.story.length){resetInput();showStory()}
+      else if(G.shopOpen){resetInput();shop()}
       else if(G.won&&!G.wonShown){G.wonShown=1;screen='won';show(`<h2>Victory!</h2><p>${curMap().bosses.at(-1).name} has fallen.</p><button class="big" data-a="resume">Keep fighting (endless)</button><button data-a="quit">Claim rewards</button>`)}
       else if(G.boon>0){resetInput();offerBossRelic()}
       else if(G.chest>0){resetInput();levelUp(true)}

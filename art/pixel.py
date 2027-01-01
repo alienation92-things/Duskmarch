@@ -61,7 +61,7 @@ def frame(im):
 def walk(im):
     """Four frames from one pose: body bobs, the lower half swings, each side lifts in turn."""
     a = np.array(im); h, w, _ = a.shape; frames = []
-    for bob, sway, lift in ((0, 0, 0), (2, 2, -1), (0, 0, 0), (2, -2, 1)):
+    for bob, sway, lift in ((0, 0, 0), (1, 1, -1), (2, 2, -1), (1, 1, 0), (0, 0, 0), (1, -1, 1), (2, -2, 1), (1, -1, 0)):
         f = np.zeros_like(a)
         for y in range(h):
             k = max(0, (y - h * .55) / (h * .45))
@@ -109,6 +109,11 @@ def finish(art, bosses):
             for y, x in zip(rng.integers(0, lum.shape[0] - 2, 380), rng.integers(0, lum.shape[1] - 2, 380)):
                 ash[y:y + 2, x:x + 2] = [(230, 110, 40), (150, 60, 30), (60, 50, 52)][rng.integers(3)]
             out['ground2'] = [uri(Image.fromarray(ash.astype(np.uint8)))]
+            ice = np.clip(np.stack([lum * .72 + 14, lum * .98 + 20, lum * 1.12 + 34], -1), 0, 255)
+            rng = np.random.default_rng(9)
+            for y, x in zip(rng.integers(0, lum.shape[0] - 3, 420), rng.integers(0, lum.shape[1] - 7, 420)):
+                ice[y:y + 2, x:x + int(rng.integers(2, 6))] = [(190, 225, 240), (60, 100, 130), (120, 170, 195)][rng.integers(3)]
+            out['ground3'] = [uri(Image.fromarray(ice.astype(np.uint8)))]
             continue
         if key in monsters:
             out[key] = [uri(f) for f in walk(monsters[key])]

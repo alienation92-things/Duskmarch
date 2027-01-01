@@ -17,8 +17,21 @@ function gearMods(o,type){
   if((type==='summon'||type==='totem'||type==='trap')&&g.twin)o.count+=2;
   if(type==='strike'&&g.storm){o.count+=2;o.r*=1.25}
 }
-function dropGear(x,y){const left=Object.keys(GEAR).filter(k=>!G.gear[k]&&!G.gems.some(g=>g.gear===k));if(left.length)G.gems.push({x,y,gear:pick(left)})}
-function takeGear(id){G.gear[id]=1;G.banner={s:`${GEAR[id].name}: ${GEAR[id].desc}`,t:3.5};snd('level')}
+function dropGear(x,y){const free=k=>!G.gems.some(g=>g.gear===k);let left=Object.keys(GEAR).filter(k=>!G.gear[k]&&free(k));if(!left.length)left=Object.keys(GEAR).filter(k=>G.gear[k]<3&&free(k));if(left.length)G.gems.push({x,y,gear:pick(left)})}
+const GEAR_RARITY=[null,['Common','#c9c3b5'],['Rare','#5aa9ff'],['Legendary','#ffb020']];
+const GEAR_ROLLS={dmg:.06,haste:.05,crit:.04,hp:20,armor:3,area:.07,speed:.04,leech:.008,xp:.08};
+function rollGear(){
+  const r=Math.random()/(1+st('luck'))*(G.t>360?.7:1),tier=r<.08?3:r<.35?2:1,stats={},keys=Object.keys(GEAR_ROLLS).sort(()=>Math.random()-.5).slice(0,tier);
+  for(const k of keys)stats[k]=+(GEAR_ROLLS[k]*(1+(tier-1)*.4)).toFixed(3);
+  return{tier,stats};
+}
+function takeGear(id){
+  const roll=rollGear(),old=G.gearRoll[id];
+  if(!old||roll.tier>old.tier)G.gearRoll[id]=roll;
+  else{old.tier=Math.min(3,old.tier+1);for(const k in roll.stats)old.stats[k]=+((old.stats[k]||0)+roll.stats[k]).toFixed(3)}
+  const q=G.gearRoll[id];G.gear[id]=q.tier;recalc();
+  G.banner={s:`${GEAR_RARITY[q.tier][0]} ${GEAR[id].name}: ${GEAR[id].desc}. ${describe(q.stats)}`,t:3.5};snd('level')
+}
 
 /* ---- goals: each unlocks a relic or a hero look ---- */
 Object.assign(RELICS,{
