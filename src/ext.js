@@ -5,7 +5,7 @@
 const _newRun=newRun;
 newRun=function(cls){
   _newRun(cls);
-  Object.assign(G,{ult:0,buffs:[],gearRoll:{},locked:null,mastery:{},cp:0,soul:0,soulK:0,gold:0,story:[],shopOpen:0,shopT:110,quest:null,questT:45,ruins:0,secret:0,secretT:0,combos:0,hurtT:0,
+  Object.assign(G,{heroAt:undefined,ult:0,buffs:[],gearRoll:{},locked:null,mastery:{},cp:0,soul:0,soulK:0,gold:0,story:[],shopOpen:0,shopT:110,quest:null,questT:45,ruins:0,secret:0,secretT:0,combos:0,hurtT:0,
     endless:SAVE.mode==='endless',mods:Object.keys(MODS).filter(k=>(SAVE.mods||{})[k]),saveT:8});
   const C=CLASSES[cls],sec=secondPick(cls);
   if(sec){for(const id of C.also||[])delete G.abil[id];G.abil[sec]={rank:1,cd:.6}}
@@ -56,7 +56,7 @@ function combo(e,d,tags){
   if(e.freeze>0&&(tags.includes('Physical')||tags.includes('Bleed'))){e.freeze=0;e.chill=0;d*=1.8;G.combos++;ring(e.x,e.y,50,'#bff0ff');text(e.x,e.y-26,'SHATTER','#bff0ff',1)}
   if(e.dot.burn&&e.dot.poison&&chainDepth<2){const b=(e.dot.burn.dps+e.dot.poison.dps)*3;delete e.dot.poison;G.combos++;chainDepth++;
     ring(e.x,e.y,75,'#b8ff3a');text(e.x,e.y-26,'BLIGHTFIRE','#b8ff3a',1);for(const v of near(e.x,e.y,75,10))if(v!==e)hit(v,b,['Fire','Area']);chainDepth--;d+=b}
-  if(tags.includes('Storm')&&e.chill>0&&chainDepth<1){chainDepth++;G.combos++;for(const v of near(e.x,e.y,130,4))if(v!==e){G.fx.push({type:'bolt',pts:[[e.x,e.y],[v.x,v.y]],c:'#9fe4ff',t:.15,max:.15});hit(v,d*.4,['Storm'])}chainDepth--}
+  if(tags.includes('Storm')&&e.chill>0&&chainDepth<1&&Math.random()<.3){chainDepth++;G.combos++;for(const v of near(e.x,e.y,130,3))if(v!==e){G.fx.push({type:'bolt',pts:[[e.x,e.y],[v.x,v.y]],c:'#9fe4ff',t:.15,max:.15});hit(v,d*.25,['Storm'])}chainDepth--}
   return d;
 }
 

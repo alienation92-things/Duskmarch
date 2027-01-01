@@ -78,7 +78,7 @@ AB('shaman','quakes','Stone Surge','⛰️','nova','Nature Area',{dmg:30,cd:4.2,
 AB('shaman','tide','Mending Waters','🌊','aura','Nature Frost Area',{dmg:8,cd:1,r:105,heal:.45,chill:1},{dmg:3,r:7},['shard','Maelstrom',{r:190,dmg:24,heal:.8}],'Cold waters mend and slow.');
 AB('shaman','spear','Rime Javelin','🧿','bolt','Frost Projectile',{dmg:26,cd:1.5,speed:520,chill:2.5,pierce:3,shape:'ice'},{dmg:9},['quill','Glacier Spears',{count:6,dmg:52,pierce:8}],'Shards that freeze the blood.');
 AB('shaman','spirits','Spirit Wolves','🐾','summon','Summon Nature',{dmg:18,cd:.8,count:2,pet:'wolf'},{dmg:6,count:.4},['fang','Alpha Spirits',{count:5,dmg:36}],'Ghost wolves run with you.');
-AB('shaman','thunder','Skyfall Strike','⚡','strike','Storm Area',{dmg:75,cd:3,count:2,r:80,delay:.4},{dmg:27,count:.6},null,'Call the sky down.',1);
+AB('shaman','thunder','Skyfall Strike','⚡','strike','Storm Area',{dmg:55,cd:3.4,count:2,r:70,delay:.4},{dmg:14,count:.25},null,'Call the sky down.',1);
 AB('shaman','eye','Eye of the Storm','🌪️','spin','Storm Area',{dmg:18,cd:4,r:130,time:2.4},{dmg:7,r:10},null,'A storm surrounds you.',1);
 /* Druid */
 AB('druid','wrath','Thorn Dart','🌿','bolt','Nature Projectile',{dmg:28,cd:.95,speed:450,pierce:1,poison:3,shape:'thorn'},{dmg:9,poison:1},['acorn','Bramble Storm',{count:5,dmg:50,poison:12}],'Venomous thorns.');
@@ -125,7 +125,7 @@ C('priest',{name:'Priest',color:'#e4e0f0',hp:95,speed:148,start:'smite',sig:{hea
   Shadow:['Darkness=dmg_Shadow:.07','Torment=dmg_DoT:.1','Misery=dur:.12','Twisted Faith=f_dotCrit:1','Devouring=leech:.01','Frayed Mind=critDmg:.15','Despair=exDmg:.12','Spreading Dread=f_curseSpread:1','Void=dmg:.07','Veil of Night=dmg:.2,armor:5']},
  ['Foresight=xp:.08','Seer Shield=barrier:18','Prophecy=haste:.05','Second Sight=f_block:.2','Host=dmg_Summon:.25','Omen=crit:.04','Fate=dmgFull:.2','Twin Visions=f_echo:.18','Serene=regen:1','All-Seeing=dmg:.3,proj:1']);
 C('shaman',{name:'Shaman',color:'#2f8fa8',hp:115,speed:150,start:'bolt',sig:{armor:1,dmg_Storm:.08},blurb:'Storms, totems and spirit wolves.',
-  prestige:{name:'Stormcaller',color:'#6ad8ff',desc:'The tempest obeys you.',stats:{dmg_Storm:.3,zap:.12,haste:.08},grant:'thunder',pool:['thunder','eye'],asc:{bolt:'Three more jumps',totemfire:'Totems last longer',spirits:'One more wolf'}}},
+  prestige:{name:'Stormcaller',color:'#6ad8ff',desc:'The tempest obeys you.',stats:{dmg_Storm:.2,zap:.08,haste:.05},grant:'thunder',pool:['thunder','eye'],asc:{bolt:'Three more jumps',totemfire:'Totems last longer',spirits:'One more wolf'}}},
  {Elements:['Concussion=dmg_Storm:.07','Flame=dmg_Fire:.1','Frost=dmg_Frost:.1','Overload=f_echo:.14','Precision=crit:.03','Ferocity=critDmg:.15','Reach=area:.07','Lightning Web=zap:.12','Fury=dmg:.07','Elemental Lord=f_thermal:.5,proj:1'],
   Totems:['Carving=dmg_Summon:.08','Enduring=dur:.1','Quick Hands=haste:.04','Conduit=zap:.08','Earthen=armor:2','Ancestral=healing:.1','Wide Roots=area:.06','Resonance=dmg_Summon:.25','Wisdom=xp:.07','Great Totem=dur:.3,dmg_Summon:.3'],
   Spirit:['Vitality=hpPct:.06','Tides=regen:.6','Swiftness=speed:.04','Reincarnate=f_secondWind:1','Nature Ward=barrier:12','Wolf Spirit=dmg_Nature:.1','Siphon=leech:.01','Shock Shell=thorns:60','Ancestor Song=pickup:.25,xp:.05','Spirit Crown=dmg:.2,haste:.15']},

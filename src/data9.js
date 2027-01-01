@@ -10,4 +10,6 @@ MAPS.marsh={name:'Frozen Marsh',desc:'Black ice and three drowned tyrants.',grou
     {at:180,name:'Mirefang',hp:2600,r:44,spd:55,dmg:28,color:'#3fb0a0',style:'cinder'},
     {at:390,name:'The Drowned Bride',hp:9000,r:48,spd:62,dmg:34,color:'#8ac8e0',style:'widow'},
     {at:600,name:'Hrimgar the Frost Tyrant',hp:26000,r:58,spd:66,dmg:42,color:'#60c0ff',style:'regent',final:1}]};
+/* hero skills of the slower-killing prestige classes */
+for(const [id,k] of [['mirror',1.3],['tempest',1.3],['angel',1.4],['pillar',1.3],['revelation',1.4],['starfire',1.3]])if(ABILITIES[id]){const A=ABILITIES[id];A.dmg=Math.round(A.dmg*k);if(A.per.dmg)A.per.dmg=Math.round(A.per.dmg*k)}
 const SECRET={name:'The Hollow King',hp:30000,r:58,spd:70,dmg:44,color:'#b060ff',style:'widow',secret:1};

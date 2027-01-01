@@ -43,8 +43,8 @@
   K('druid','Restoration',['poison*4,pierce+3','piercing, deadly venom'],'bloom',['r*1.7,dmg*2.5,heal*2','enormous healing blossom']);
 
   // hero capstones
-  const HC={warrior:['tempest','count+5,r*1.3','5 more swords, wider'],mage:['meteor','count+3,r*1.3','a meteor shower'],warlock:['scythe','cd*.4,r*1.4','reaps almost constantly'],
+  const HC={warrior:['tempest','count+5,r*1.3','5 more swords, wider'],mage:['meteor','count+2,r*1.15','a meteor shower'],warlock:['scythe','cd*.4,r*1.4','reaps almost constantly'],
     paladin:['pillar','count+4,r*1.3','six pillars'],hunter:['stampede','count+5','a true stampede'],rogue:['eclipse','cd*.4,dmg*1.6','constant darkness'],
-    priest:['revelation','count+4,cd*.7','judgment everywhere'],shaman:['thunder','count+5,cd*.6','endless lightning'],druid:['starfire','count+6','the sky falls']};
+    priest:['revelation','count+4,cd*.7','judgment everywhere'],shaman:['thunder','count+2,cd*.85','a wider storm'],druid:['starfire','count+6','the sky falls']};
   for(const c in HC){const [id,m,txt]=HC[c],n=CLASSES[c].prestige.tree.at(-1);n[7]={grant:id,mods:[[id,m]],text:`Gain ${ABILITIES[id].name}: ${txt}`}}
 })();

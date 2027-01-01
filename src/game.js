@@ -125,11 +125,12 @@ function params(id){
   }
   o.count=Math.floor(o.count);o.targets=Math.floor(o.targets);o.jumps=Math.floor(o.jumps);
   if(o.type==='bolt'||o.type==='summon'||o.type==='trap')o.count+=st('proj')|0;
-  o.r*=1+st('area');
+  o.r*=1+soft(st('area'),.35,.3);
   if(A.form)o.dmg*=1+st('formDmg');
   if(o.type==='totem'){o.count+=st('totemCount')|0;o.dmg*=1+st('totemDmg')}
   o.pierce=Math.floor(o.pierce)+(st('pierce')|0);
   gearMods(o,o.type);
+  if(o.type==='strike')o.count=Math.min(o.count,7);
   return o;
 }
 const AUGMENTS={
@@ -142,12 +143,14 @@ const AUGMENTS={
   toxic:{name:'Toxic',desc:'Poisons foes',ok:o=>o.dmg>0&&!o.poison&&o.type!=='curse',apply:o=>{o.poison=o.dmg*.22}},
   icy:{name:'Icy',desc:'Chills foes',ok:o=>o.dmg>0&&!o.chill&&o.type!=='curse',apply:o=>{o.chill=1.5}},
 };
+/* bonuses past a threshold count for less, so late builds cannot grow without limit */
+const soft=(v,knee,rate)=>v<=knee?v:knee+(v-knee)*rate;
 function power(tags){
   let m=1+st('dmg');
   for(const t of tags)m+=st('dmg_'+t);
   if(st('f_rage'))m+=st('f_rage')*(1-G.p.hp/G.p.max);
   if(st('f_shards'))m+=Math.min(G.shards,200)*.002*st('f_shards');
-  return m;
+  return 1+soft(m-1,1.5,.35);
 }
 
 /* ---- damage & statuses ---- */
@@ -160,7 +163,7 @@ function hit(e,base,tags,o={}){
   if(tags.includes('Frost')&&e.dot.burn&&st('f_thermal'))m*=1+st('f_thermal');
   let cc=.05+st('crit')+(chilled?st('f_shatter'):0);
   const isDot=o.dot, crit=(!isDot||st('f_dotCrit'))&&Math.random()<cc;
-  let d=base*BAL[G.p.cls][0]*m*(crit?1.6+st('critDmg'):1)*rand(.9,1.1);
+  let d=base*BAL[G.p.cls][0]*heroBal(0)*m*(crit?1.6+st('critDmg'):1)*rand(.9,1.1);
   if(!isDot)d=combo(e,d,tags);
   if(e.shield>0){const s=Math.min(e.shield,d);e.shield-=s;d-=s}
   {const k=G.cur||'other';G.dmg[k]=(G.dmg[k]||0)+Math.max(0,Math.min(d,e.hp))}
@@ -172,7 +175,7 @@ function hit(e,base,tags,o={}){
     if(o.burn)dot(e,'burn',o.burn,['Fire','DoT'],3);
     if(o.bleed)dot(e,'bleed',o.bleed,['Physical','Bleed','DoT'],4);
     if(o.poison)dot(e,'poison',o.poison,['Nature','Poison','DoT'],4);
-    if(st('zap')&&chainDepth<1&&Math.random()<st('zap')){chainDepth++;const v=near(e.x,e.y,140,5).find(q=>q!==e);if(v){G.fx.push({type:'bolt',pts:[[e.x,e.y],[v.x,v.y]],c:'#fff06a',t:.15,max:.15});hit(v,12+G.level*3,['Storm'])}chainDepth--}
+    if(st('zap')&&chainDepth<1&&Math.random()<Math.min(.3,st('zap'))){chainDepth++;const v=near(e.x,e.y,140,5).find(q=>q!==e);if(v){G.fx.push({type:'bolt',pts:[[e.x,e.y],[v.x,v.y]],c:'#fff06a',t:.15,max:.15});hit(v,12+G.level*3,['Storm'])}chainDepth--}
     if(st('smite')&&chainDepth<1&&crit&&Math.random()<st('smite')*3){chainDepth++;ring(e.x,e.y,65,'#ffe9a0');for(const v of near(e.x,e.y,65,8))hit(v,20+G.level*3,['Holy','Area']);chainDepth--}
     if(st('f_holyHeal')&&tags.includes('Holy')&&Math.random()<.08)heal(2);
     if(crit&&G.gear.fang)heal(1.5);
@@ -243,7 +246,7 @@ function cast(id,o){
     case 'aura':{ring(P.x,P.y,o.r,o.color);const es=near(P.x,P.y,o.r);for(const v of es)hit(v,o.dmg,tg,status);heal((o.heal||0)*(1+Math.min(es.length,6)*.4));return true}
     case 'trap':for(let i=0;i<o.count;i++)G.zones.push({trap:1,x:P.x+(i?rand(-90,90):0),y:P.y+(i?rand(-90,90):0),r:o.r,t:12,arm:.4,dmg:o.dmg,tags:tg,status,c:o.color});return true;
     case 'totem':for(let i=0;i<o.count;i++){const q=rand(0,TAU);G.zones.push({totem:o.mode,art:o.art||'totem',x:P.x+Math.cos(q)*95,y:P.y+Math.sin(q)*70,off:q,r:240*(1+st('area')),sr:105*(1+st('area')),heal:o.heal,t:o.time*(1+st('dur')),tick:.2,every:o.rate,dmg:o.dmg,tags:tg,status,c:o.color,pierce:st('pierce')|0})}
-      {const mine=G.zones.filter(z=>z.totem&&z.art===(o.art||'totem')&&z.t>0);for(const z of mine.slice(0,Math.max(0,mine.length-Math.ceil(o.count*1.5))))z.t=.001}return true;
+      {const mine=G.zones.filter(z=>z.totem&&z.art===(o.art||'totem')&&z.t>0);for(const z of mine.slice(0,Math.max(0,mine.length-Math.min(4,o.count+1))))z.t=.001}return true;
     case 'spin':G.zones.push({follow:1,x:P.x,y:P.y,r:o.r,t:o.time,tick:0,every:.3,dmg:o.dmg,tags:tg,status,c:o.color,style:id});return true;
     case 'nova':{ring(P.x,P.y,o.r,o.color);ring(P.x,P.y,o.r*.7,o.color);G.shake=Math.max(G.shake,.15);
       for(const v of near(P.x,P.y,o.r))hit(v,o.dmg,tg,{...status,knock:24});if(o.heal)heal(o.heal);return true}
@@ -272,7 +275,7 @@ function cast(id,o){
   }
   return true;
 }
-const haste=()=>st('haste')+G.frenzy*st('frenzy');
+const haste=()=>soft(st('haste')+G.frenzy*st('frenzy'),.6,.4);
 function updateAbilities(dt){
   const P=G.p;
   G.shiftCd-=dt;
@@ -304,7 +307,7 @@ function updateAbilities(dt){
     if(a.cd<=0){
       const nz=G.zones.length,ns=G.shots.length,done=cast(id,o);
       for(let i=nz;i<G.zones.length;i++)G.zones[i].src=id;for(let i=ns;i<G.shots.length;i++)G.shots[i].src=id;
-      if(done){P.atk=.18;onCast(id,o);a.cd=o.cd/(1+haste());if(st('f_echo')&&o.type!=='drain'&&Math.random()<st('f_echo'))a.cd=.18}
+      if(done){P.atk=.18;onCast(id,o);a.cd=o.cd/(1+haste());if(st('f_echo')&&o.type!=='drain'&&Math.random()<Math.min(.25,st('f_echo')))a.cd*=.4}
       else a.cd=.2;
     }
   }
@@ -341,7 +344,7 @@ function hurt(v,src,by){
   const P=G.p;if(P.inv>0||G.over)return;
   P.inv=.45;
   if(st('f_block')&&Math.random()<st('f_block')){text(P.x,P.y-30,'BLOCK','#9fd0ff');return}
-  let d=Math.max(1,v*(40/(40+st('armor')*2.5))/BAL[P.cls][1]);
+  let d=Math.max(1,v*(40/(40+st('armor')*2.5))/BAL[P.cls][1]/heroBal(1));
   if(G.barrier>0){const a=Math.min(G.barrier,d);G.barrier-=a;d-=a;text(P.x,P.y-30,'ABSORB','#8ad4ff');if(d<=0)return}
   G.lastHit=by||(src?(src.boss?src.name:'a '+(FOE_NAMES[src.key]||src.key)):'a stray blow');
   snd('hurt');P.hp-=d;G.shake=Math.max(G.shake,.2);text(P.x,P.y-30,'-'+Math.round(d),'#ff6b6b',1);
@@ -557,7 +560,7 @@ function drawCards(){
   return out;
 }
 function ascend(){
-  const C=CLASSES[G.p.cls];G.p.hero=true;G.abil[C.prestige.grant]={rank:1,cd:.2};recalc();G.p.hp=G.p.max;
+  const C=CLASSES[G.p.cls];G.p.hero=true;G.heroAt=G.t;G.abil[C.prestige.grant]={rank:1,cd:.2};recalc();G.p.hp=G.p.max;
   ring(G.p.x,G.p.y,260,C.prestige.color);for(const e of near(G.p.x,G.p.y,260))hit(e,150,['Area'],{knock:120});
   G.banner={s:'You are now a '+C.prestige.name,t:3};
 }

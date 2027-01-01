@@ -1,13 +1,19 @@
 """Bot playtests for class balance.
   python3 tools/balance.py [runs per class and profile] [time budget in seconds]
-Needs playwright with chromium. Build first: python3 build.py"""
+Needs playwright with chromium. Build first: python3 build.py
+Environment: DIFF=normal|hard|nightmare, PROFILES=fresh,trained,veteran (veteran: class level 30, ascends)
+'low' is the average lowest health fraction in won runs: higher means the wins were easier."""
 import sys,json,time,os,re
 from multiprocessing import Process,Queue
 from playwright.sync_api import sync_playwright
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JS="""([cls,prof,bal])=>{
-  screen='x';Object.assign(BAL,bal);if(window.PR)Object.assign(PRESSURE,window.PR);SAVE.cls={};SAVE.vault={};SAVE.pets={};SAVE.ach={};SAVE.sandbox=false;SAVE.mute=true;SAVE.pet='';SAVE.map=Math.random()<.5?'march':'waste';SAVE.diff='normal';SAVE.mode='story';SAVE.mods={};SAVE.second={};SAVE.legacy='';saveRun=()=>{};SAVE.map=['march','waste','marsh'][Math.random()*3|0];
+  screen='x';Object.assign(BAL,bal);if(window.PR)Object.assign(PRESSURE,window.PR);SAVE.cls={};SAVE.vault={};SAVE.pets={};SAVE.ach={};SAVE.sandbox=false;SAVE.mute=true;SAVE.pet='';SAVE.map=Math.random()<.5?'march':'waste';SAVE.diff=window.DF||'normal';SAVE.mode='story';SAVE.mods={};SAVE.second={};SAVE.legacy='';saveRun=()=>{};SAVE.map=['march','waste','marsh'][Math.random()*3|0];
   const m=meta(cls);
+  if(prof==='veteran'){m.level=30;m.bossKills=3;m.hero=true;m.talents={};let pts=32,got=true;const t=treesFor(cls,true);
+    while(pts&&got){got=false;for(const n of Object.keys(t).sort(()=>Math.random()-.5))for(const x of t[n])if(pts&&canLearn(cls,t[n],x,null)){m.talents[x[0]]=(m.talents[x[0]]||0)+1;pts--;got=true;break}}
+    for(const k in VAULT)SAVE.vault[k]=Math.ceil(VAULT[k].max/2);}
+  let low=1;
   if(prof==='trained'){m.level=14;let pts=14,got=true;const t=treesFor(cls,false);const names=Object.keys(t).sort(()=>Math.random()-.5);
     for(const n of names){got=true;while(pts&&got){got=false;for(const x of t[n])if(pts&&canLearn(cls,t[n],x,null)){m.talents[x[0]]=(m.talents[x[0]]||0)+1;pts--;got=true}}}}
   newRun(cls);resize();
@@ -20,15 +26,19 @@ JS="""([cls,prof,bal])=>{
   for(let i=0;i<20*720&&!G.over&&!G.won;i++){
     if(cls==='druid'&&i%40===0){const close=near(G.p.x,G.p.y,110,12).length,f=G.p.hp<G.p.max*.4?'grove':close>=6?'bear':G.enemies.some(e=>e.boss)?'stag':G.level<8?null:'stag';if((G.p.form||null)!==f)shift(f)}
     update(.05,...bot());
+    if(G.t>180)low=Math.min(low,Math.max(0,G.p.hp/G.p.max));
+    if(prof==='veteran'&&!G.p.hero&&G.level>=12)ascend();
     while(G.pending>0){const k=drawCards();(k.find(q=>q.kind==='EVOLUTION')||k.find(q=>q.key[0]==='a')||k[0]).do();recalc();G.pending--}G.chest=0;
     if(G.boon>0){G.boon--}G.story=[];G.shopOpen=0;
     if(G.ult>=100&&near(G.p.x,G.p.y,250).length>8)ultimate();if(G.soul>=2)spend(G.p.hp<G.p.max*.5?'heal':'fire');
   }
-  return [Math.round(G.won?720:G.t),G.won?1:0];
+  return [Math.round(G.won?720:G.t),G.won?1:0,+low.toFixed(2)];
 }"""
+PROFILES=os.environ.get('PROFILES','fresh,trained').split(',')
 def worker(jobs,out,deadline):
     with sync_playwright() as p:
         b=p.chromium.launch(); pg=b.new_page(); errs=[]
+        pg.add_init_script('window.DF=%s;window.PR=%s'%(json.dumps(os.environ.get('DIFF','normal')),os.environ.get('PR','null')))
         pg.on('pageerror',lambda e:errs.append(e.message))
         pg.goto('file://'+os.path.join(ROOT,'duskmarch.html')); pg.wait_for_timeout(1500)
         while time.time()<deadline:
@@ -40,7 +50,7 @@ def measure(bal,runs,budget):
     classes=list(bal); jobs,out=Queue(),Queue()
     for r in range(runs):
         for c in classes:
-            for prof in ('fresh','trained'): jobs.put([c,prof,bal])
+            for prof in PROFILES: jobs.put([c,prof,bal])
     for _ in range(2): jobs.put(None)
     ps=[Process(target=worker,args=(jobs,out,time.time()+budget)) for _ in range(2)]
     [q.start() for q in ps]; res={c:[] for c in classes}; ends=0; errs=[]
@@ -51,7 +61,8 @@ def measure(bal,runs,budget):
     [q.terminate() for q in ps]
     return res,errs
 def summary(res):
-    return {c:dict(n=len(v),score=round(sum(t/720+w*.25 for t,w in v)/max(1,len(v)),3),win=round(sum(w for t,w in v)/max(1,len(v)),2),early=round(sum(t<240 for t,w in v)/max(1,len(v)),2)) for c,v in res.items()}
+    return {c:dict(n=len(v),score=round(sum(t/720+w*.25 for t,w,*_ in v)/max(1,len(v)),3),win=round(sum(w for t,w,*_ in v)/max(1,len(v)),2),early=round(sum(t<240 for t,w,*_ in v)/max(1,len(v)),2),
+        low=round(sum(x[2] for x in v if x[1])/max(1,sum(x[1] for x in v)),2)) for c,v in res.items()}
 
 if __name__=='__main__':
     src=open(os.path.join(ROOT,'src','data8.js')).read()

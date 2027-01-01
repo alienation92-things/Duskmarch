@@ -72,7 +72,7 @@ function drawLevelOld(){
 }
 function offerAscend(){
   screen='ascend';G.offeredAscend=G.level;const C=CLASSES[G.p.cls],Pr=C.prestige;
-  show(`<h2 style="color:${Pr.color}">Ascension</h2><canvas class="portrait" width="160" height="208" data-spr="${G.p.cls}+"></canvas><p><b>Become a ${Pr.name}.</b> ${Pr.desc}</p><div class="box">${describe(Pr.stats)}<br>Gain <b>${ABILITIES[Pr.grant].name}</b> and new hero cards and talents.<br>${Object.values(Pr.asc).join(' · ')}</div><button class="big" data-a="ascend">Ascend</button><button data-a="later">Not yet</button>`);
+  show(`<h2 style="color:${Pr.color}">Ascension</h2><canvas class="portrait" width="160" height="208" data-spr="${G.p.cls}+"></canvas><p><b>Become a ${Pr.name}.</b> ${Pr.desc}</p><div class="box">${describe(Pr.stats)}<br>Gain <b>${ABILITIES[Pr.grant].name}</b> and new hero cards and talents.<br><b style="color:#ff8a7a">The march answers: foes grow much stronger.</b><br>${Object.values(Pr.asc).join(' · ')}</div><button class="big" data-a="ascend">Ascend</button><button data-a="later">Not yet</button>`);
 }
 function pause(){
   screen='pause';

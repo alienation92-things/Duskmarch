@@ -330,7 +330,7 @@ AB('shaman','quakes','Stone Surge','⛰️','nova','Nature Area',{dmg:30,cd:4.2,
 AB('shaman','tide','Mending Waters','🌊','aura','Nature Frost Area',{dmg:8,cd:1,r:105,heal:.45,chill:1},{dmg:3,r:7},['shard','Maelstrom',{r:190,dmg:24,heal:.8}],'Cold waters mend and slow.');
 AB('shaman','spear','Rime Javelin','🧿','bolt','Frost Projectile',{dmg:26,cd:1.5,speed:520,chill:2.5,pierce:3,shape:'ice'},{dmg:9},['quill','Glacier Spears',{count:6,dmg:52,pierce:8}],'Shards that freeze the blood.');
 AB('shaman','spirits','Spirit Wolves','🐾','summon','Summon Nature',{dmg:18,cd:.8,count:2,pet:'wolf'},{dmg:6,count:.4},['fang','Alpha Spirits',{count:5,dmg:36}],'Ghost wolves run with you.');
-AB('shaman','thunder','Skyfall Strike','⚡','strike','Storm Area',{dmg:75,cd:3,count:2,r:80,delay:.4},{dmg:27,count:.6},null,'Call the sky down.',1);
+AB('shaman','thunder','Skyfall Strike','⚡','strike','Storm Area',{dmg:55,cd:3.4,count:2,r:70,delay:.4},{dmg:14,count:.25},null,'Call the sky down.',1);
 AB('shaman','eye','Eye of the Storm','🌪️','spin','Storm Area',{dmg:18,cd:4,r:130,time:2.4},{dmg:7,r:10},null,'A storm surrounds you.',1);
 /* Druid */
 AB('druid','wrath','Thorn Dart','🌿','bolt','Nature Projectile',{dmg:28,cd:.95,speed:450,pierce:1,poison:3,shape:'thorn'},{dmg:9,poison:1},['acorn','Bramble Storm',{count:5,dmg:50,poison:12}],'Venomous thorns.');
@@ -377,7 +377,7 @@ C('priest',{name:'Priest',color:'#e4e0f0',hp:95,speed:148,start:'smite',sig:{hea
   Shadow:['Darkness=dmg_Shadow:.07','Torment=dmg_DoT:.1','Misery=dur:.12','Twisted Faith=f_dotCrit:1','Devouring=leech:.01','Frayed Mind=critDmg:.15','Despair=exDmg:.12','Spreading Dread=f_curseSpread:1','Void=dmg:.07','Veil of Night=dmg:.2,armor:5']},
  ['Foresight=xp:.08','Seer Shield=barrier:18','Prophecy=haste:.05','Second Sight=f_block:.2','Host=dmg_Summon:.25','Omen=crit:.04','Fate=dmgFull:.2','Twin Visions=f_echo:.18','Serene=regen:1','All-Seeing=dmg:.3,proj:1']);
 C('shaman',{name:'Shaman',color:'#2f8fa8',hp:115,speed:150,start:'bolt',sig:{armor:1,dmg_Storm:.08},blurb:'Storms, totems and spirit wolves.',
-  prestige:{name:'Stormcaller',color:'#6ad8ff',desc:'The tempest obeys you.',stats:{dmg_Storm:.3,zap:.12,haste:.08},grant:'thunder',pool:['thunder','eye'],asc:{bolt:'Three more jumps',totemfire:'Totems last longer',spirits:'One more wolf'}}},
+  prestige:{name:'Stormcaller',color:'#6ad8ff',desc:'The tempest obeys you.',stats:{dmg_Storm:.2,zap:.08,haste:.05},grant:'thunder',pool:['thunder','eye'],asc:{bolt:'Three more jumps',totemfire:'Totems last longer',spirits:'One more wolf'}}},
  {Elements:['Concussion=dmg_Storm:.07','Flame=dmg_Fire:.1','Frost=dmg_Frost:.1','Overload=f_echo:.14','Precision=crit:.03','Ferocity=critDmg:.15','Reach=area:.07','Lightning Web=zap:.12','Fury=dmg:.07','Elemental Lord=f_thermal:.5,proj:1'],
   Totems:['Carving=dmg_Summon:.08','Enduring=dur:.1','Quick Hands=haste:.04','Conduit=zap:.08','Earthen=armor:2','Ancestral=healing:.1','Wide Roots=area:.06','Resonance=dmg_Summon:.25','Wisdom=xp:.07','Great Totem=dur:.3,dmg_Summon:.3'],
   Spirit:['Vitality=hpPct:.06','Tides=regen:.6','Swiftness=speed:.04','Reincarnate=f_secondWind:1','Nature Ward=barrier:12','Wolf Spirit=dmg_Nature:.1','Siphon=leech:.01','Shock Shell=thorns:60','Ancestor Song=pickup:.25,xp:.05','Spirit Crown=dmg:.2,haste:.15']},
@@ -452,9 +452,9 @@ more('warlock',null,['Soul Drink=leech:.008','Bone Armor=armor:3','Hunger=exDmg:
   K('druid','Restoration',['poison*4,pierce+3','piercing, deadly venom'],'bloom',['r*1.7,dmg*2.5,heal*2','enormous healing blossom']);
 
   // hero capstones
-  const HC={warrior:['tempest','count+5,r*1.3','5 more swords, wider'],mage:['meteor','count+3,r*1.3','a meteor shower'],warlock:['scythe','cd*.4,r*1.4','reaps almost constantly'],
+  const HC={warrior:['tempest','count+5,r*1.3','5 more swords, wider'],mage:['meteor','count+2,r*1.15','a meteor shower'],warlock:['scythe','cd*.4,r*1.4','reaps almost constantly'],
     paladin:['pillar','count+4,r*1.3','six pillars'],hunter:['stampede','count+5','a true stampede'],rogue:['eclipse','cd*.4,dmg*1.6','constant darkness'],
-    priest:['revelation','count+4,cd*.7','judgment everywhere'],shaman:['thunder','count+5,cd*.6','endless lightning'],druid:['starfire','count+6','the sky falls']};
+    priest:['revelation','count+4,cd*.7','judgment everywhere'],shaman:['thunder','count+2,cd*.85','a wider storm'],druid:['starfire','count+6','the sky falls']};
   for(const c in HC){const [id,m,txt]=HC[c],n=CLASSES[c].prestige.tree.at(-1);n[7]={grant:id,mods:[[id,m]],text:`Gain ${ABILITIES[id].name}: ${txt}`}}
 })();
 
@@ -515,7 +515,7 @@ const MAPS={
       {at:390,name:'The Bone Regent',hp:9000,r:48,spd:62,dmg:34,color:'#3fb0a8',style:'regent'},
       {at:600,name:'Sythra the Glass Widow',hp:26000,r:58,spd:66,dmg:42,color:'#5ab0e0',style:'widow',final:1}]}
 };
-const DIFFS={normal:{name:'Normal',hp:1,dmg:1,reward:1},hard:{name:'Hard',hp:1.4,dmg:1.25,reward:1.35},nightmare:{name:'Nightmare',hp:2,dmg:1.55,reward:1.8}};
+const DIFFS={normal:{name:'Normal',hp:1,dmg:1,reward:1},hard:{name:'Hard',hp:2.5,dmg:1.7,reward:1.6},nightmare:{name:'Nightmare',hp:3.2,dmg:2,reward:2.2}};
 const curDiff=()=>DIFFS[G&&G.diff]||DIFFS.normal;
 /* minutes past the first boss: monsters keep pace with a grown build */
 const ramp=()=>Math.max(0,G.t-180)/60;
@@ -753,7 +753,12 @@ function updatePet(dt){
 const BAL={warrior:[0.965,0.935],mage:[1.11,1.22],warlock:[0.8,0.63],paladin:[0.75,0.545],hunter:[1.075,1.15],rogue:[0.855,0.735],priest:[0.87,0.76],shaman:[0.975,0.96],druid:[0.675,0.465]};
 /* extra monster strength to answer ultimates, quests and the merchant; it grows over the first five minutes */
 const PRESSURE={hp:2.4,dmg:1.65};
-const pressure=k=>1+(PRESSURE[k]-1)*Math.min(1,(G?G.t:0)/300);
+/* ascending makes the hero far stronger, so the march pushes back over the following minute */
+const ASCENDED={hp:1.8,dmg:1.35};
+const pressure=k=>(1+(PRESSURE[k]-1)*Math.min(1,(G?G.t:0)/300))*(G&&G.heroAt!==undefined?1+(ASCENDED[k]-1)*Math.min(1,(G.t-G.heroAt)/60):1);
+/* extra [damage, toughness] that applies only after ascending, on top of BAL */
+const HERO_BAL={warrior:[0.72,0.48],mage:[0.95,1.05],warlock:[1.25,1.3],paladin:[1.3,0.95],hunter:[1.35,1.45],rogue:[1.15,0.95],priest:[1.35,1.28],shaman:[0.88,0.88],druid:[1.02,1.05]};
+const heroBal=i=>G&&G.p.hero?HERO_BAL[G.p.cls][i]:1;
 
 /* ===== New enemies, the Frozen Marsh and the secret boss ===== */
 Object.assign(ENEMIES,{
@@ -766,6 +771,8 @@ MAPS.marsh={name:'Frozen Marsh',desc:'Black ice and three drowned tyrants.',grou
     {at:180,name:'Mirefang',hp:2600,r:44,spd:55,dmg:28,color:'#3fb0a0',style:'cinder'},
     {at:390,name:'The Drowned Bride',hp:9000,r:48,spd:62,dmg:34,color:'#8ac8e0',style:'widow'},
     {at:600,name:'Hrimgar the Frost Tyrant',hp:26000,r:58,spd:66,dmg:42,color:'#60c0ff',style:'regent',final:1}]};
+/* hero skills of the slower-killing prestige classes */
+for(const [id,k] of [['mirror',1.3],['tempest',1.3],['angel',1.4],['pillar',1.3],['revelation',1.4],['starfire',1.3]])if(ABILITIES[id]){const A=ABILITIES[id];A.dmg=Math.round(A.dmg*k);if(A.per.dmg)A.per.dmg=Math.round(A.per.dmg*k)}
 const SECRET={name:'The Hollow King',hp:30000,r:58,spd:70,dmg:44,color:'#b060ff',style:'widow',secret:1};
 
 /* ===== Engine: state, stats, combat, spawning ===== */
@@ -894,11 +901,12 @@ function params(id){
   }
   o.count=Math.floor(o.count);o.targets=Math.floor(o.targets);o.jumps=Math.floor(o.jumps);
   if(o.type==='bolt'||o.type==='summon'||o.type==='trap')o.count+=st('proj')|0;
-  o.r*=1+st('area');
+  o.r*=1+soft(st('area'),.35,.3);
   if(A.form)o.dmg*=1+st('formDmg');
   if(o.type==='totem'){o.count+=st('totemCount')|0;o.dmg*=1+st('totemDmg')}
   o.pierce=Math.floor(o.pierce)+(st('pierce')|0);
   gearMods(o,o.type);
+  if(o.type==='strike')o.count=Math.min(o.count,7);
   return o;
 }
 const AUGMENTS={
@@ -911,12 +919,14 @@ const AUGMENTS={
   toxic:{name:'Toxic',desc:'Poisons foes',ok:o=>o.dmg>0&&!o.poison&&o.type!=='curse',apply:o=>{o.poison=o.dmg*.22}},
   icy:{name:'Icy',desc:'Chills foes',ok:o=>o.dmg>0&&!o.chill&&o.type!=='curse',apply:o=>{o.chill=1.5}},
 };
+/* bonuses past a threshold count for less, so late builds cannot grow without limit */
+const soft=(v,knee,rate)=>v<=knee?v:knee+(v-knee)*rate;
 function power(tags){
   let m=1+st('dmg');
   for(const t of tags)m+=st('dmg_'+t);
   if(st('f_rage'))m+=st('f_rage')*(1-G.p.hp/G.p.max);
   if(st('f_shards'))m+=Math.min(G.shards,200)*.002*st('f_shards');
-  return m;
+  return 1+soft(m-1,1.5,.35);
 }
 
 /* ---- damage & statuses ---- */
@@ -929,7 +939,7 @@ function hit(e,base,tags,o={}){
   if(tags.includes('Frost')&&e.dot.burn&&st('f_thermal'))m*=1+st('f_thermal');
   let cc=.05+st('crit')+(chilled?st('f_shatter'):0);
   const isDot=o.dot, crit=(!isDot||st('f_dotCrit'))&&Math.random()<cc;
-  let d=base*BAL[G.p.cls][0]*m*(crit?1.6+st('critDmg'):1)*rand(.9,1.1);
+  let d=base*BAL[G.p.cls][0]*heroBal(0)*m*(crit?1.6+st('critDmg'):1)*rand(.9,1.1);
   if(!isDot)d=combo(e,d,tags);
   if(e.shield>0){const s=Math.min(e.shield,d);e.shield-=s;d-=s}
   {const k=G.cur||'other';G.dmg[k]=(G.dmg[k]||0)+Math.max(0,Math.min(d,e.hp))}
@@ -941,7 +951,7 @@ function hit(e,base,tags,o={}){
     if(o.burn)dot(e,'burn',o.burn,['Fire','DoT'],3);
     if(o.bleed)dot(e,'bleed',o.bleed,['Physical','Bleed','DoT'],4);
     if(o.poison)dot(e,'poison',o.poison,['Nature','Poison','DoT'],4);
-    if(st('zap')&&chainDepth<1&&Math.random()<st('zap')){chainDepth++;const v=near(e.x,e.y,140,5).find(q=>q!==e);if(v){G.fx.push({type:'bolt',pts:[[e.x,e.y],[v.x,v.y]],c:'#fff06a',t:.15,max:.15});hit(v,12+G.level*3,['Storm'])}chainDepth--}
+    if(st('zap')&&chainDepth<1&&Math.random()<Math.min(.3,st('zap'))){chainDepth++;const v=near(e.x,e.y,140,5).find(q=>q!==e);if(v){G.fx.push({type:'bolt',pts:[[e.x,e.y],[v.x,v.y]],c:'#fff06a',t:.15,max:.15});hit(v,12+G.level*3,['Storm'])}chainDepth--}
     if(st('smite')&&chainDepth<1&&crit&&Math.random()<st('smite')*3){chainDepth++;ring(e.x,e.y,65,'#ffe9a0');for(const v of near(e.x,e.y,65,8))hit(v,20+G.level*3,['Holy','Area']);chainDepth--}
     if(st('f_holyHeal')&&tags.includes('Holy')&&Math.random()<.08)heal(2);
     if(crit&&G.gear.fang)heal(1.5);
@@ -1012,7 +1022,7 @@ function cast(id,o){
     case 'aura':{ring(P.x,P.y,o.r,o.color);const es=near(P.x,P.y,o.r);for(const v of es)hit(v,o.dmg,tg,status);heal((o.heal||0)*(1+Math.min(es.length,6)*.4));return true}
     case 'trap':for(let i=0;i<o.count;i++)G.zones.push({trap:1,x:P.x+(i?rand(-90,90):0),y:P.y+(i?rand(-90,90):0),r:o.r,t:12,arm:.4,dmg:o.dmg,tags:tg,status,c:o.color});return true;
     case 'totem':for(let i=0;i<o.count;i++){const q=rand(0,TAU);G.zones.push({totem:o.mode,art:o.art||'totem',x:P.x+Math.cos(q)*95,y:P.y+Math.sin(q)*70,off:q,r:240*(1+st('area')),sr:105*(1+st('area')),heal:o.heal,t:o.time*(1+st('dur')),tick:.2,every:o.rate,dmg:o.dmg,tags:tg,status,c:o.color,pierce:st('pierce')|0})}
-      {const mine=G.zones.filter(z=>z.totem&&z.art===(o.art||'totem')&&z.t>0);for(const z of mine.slice(0,Math.max(0,mine.length-Math.ceil(o.count*1.5))))z.t=.001}return true;
+      {const mine=G.zones.filter(z=>z.totem&&z.art===(o.art||'totem')&&z.t>0);for(const z of mine.slice(0,Math.max(0,mine.length-Math.min(4,o.count+1))))z.t=.001}return true;
     case 'spin':G.zones.push({follow:1,x:P.x,y:P.y,r:o.r,t:o.time,tick:0,every:.3,dmg:o.dmg,tags:tg,status,c:o.color,style:id});return true;
     case 'nova':{ring(P.x,P.y,o.r,o.color);ring(P.x,P.y,o.r*.7,o.color);G.shake=Math.max(G.shake,.15);
       for(const v of near(P.x,P.y,o.r))hit(v,o.dmg,tg,{...status,knock:24});if(o.heal)heal(o.heal);return true}
@@ -1041,7 +1051,7 @@ function cast(id,o){
   }
   return true;
 }
-const haste=()=>st('haste')+G.frenzy*st('frenzy');
+const haste=()=>soft(st('haste')+G.frenzy*st('frenzy'),.6,.4);
 function updateAbilities(dt){
   const P=G.p;
   G.shiftCd-=dt;
@@ -1073,7 +1083,7 @@ function updateAbilities(dt){
     if(a.cd<=0){
       const nz=G.zones.length,ns=G.shots.length,done=cast(id,o);
       for(let i=nz;i<G.zones.length;i++)G.zones[i].src=id;for(let i=ns;i<G.shots.length;i++)G.shots[i].src=id;
-      if(done){P.atk=.18;onCast(id,o);a.cd=o.cd/(1+haste());if(st('f_echo')&&o.type!=='drain'&&Math.random()<st('f_echo'))a.cd=.18}
+      if(done){P.atk=.18;onCast(id,o);a.cd=o.cd/(1+haste());if(st('f_echo')&&o.type!=='drain'&&Math.random()<Math.min(.25,st('f_echo')))a.cd*=.4}
       else a.cd=.2;
     }
   }
@@ -1110,7 +1120,7 @@ function hurt(v,src,by){
   const P=G.p;if(P.inv>0||G.over)return;
   P.inv=.45;
   if(st('f_block')&&Math.random()<st('f_block')){text(P.x,P.y-30,'BLOCK','#9fd0ff');return}
-  let d=Math.max(1,v*(40/(40+st('armor')*2.5))/BAL[P.cls][1]);
+  let d=Math.max(1,v*(40/(40+st('armor')*2.5))/BAL[P.cls][1]/heroBal(1));
   if(G.barrier>0){const a=Math.min(G.barrier,d);G.barrier-=a;d-=a;text(P.x,P.y-30,'ABSORB','#8ad4ff');if(d<=0)return}
   G.lastHit=by||(src?(src.boss?src.name:'a '+(FOE_NAMES[src.key]||src.key)):'a stray blow');
   snd('hurt');P.hp-=d;G.shake=Math.max(G.shake,.2);text(P.x,P.y-30,'-'+Math.round(d),'#ff6b6b',1);
@@ -1326,7 +1336,7 @@ function drawCards(){
   return out;
 }
 function ascend(){
-  const C=CLASSES[G.p.cls];G.p.hero=true;G.abil[C.prestige.grant]={rank:1,cd:.2};recalc();G.p.hp=G.p.max;
+  const C=CLASSES[G.p.cls];G.p.hero=true;G.heroAt=G.t;G.abil[C.prestige.grant]={rank:1,cd:.2};recalc();G.p.hp=G.p.max;
   ring(G.p.x,G.p.y,260,C.prestige.color);for(const e of near(G.p.x,G.p.y,260))hit(e,150,['Area'],{knock:120});
   G.banner={s:'You are now a '+C.prestige.name,t:3};
 }
@@ -1660,7 +1670,7 @@ function drawLevelOld(){
 }
 function offerAscend(){
   screen='ascend';G.offeredAscend=G.level;const C=CLASSES[G.p.cls],Pr=C.prestige;
-  show(`<h2 style="color:${Pr.color}">Ascension</h2><canvas class="portrait" width="160" height="208" data-spr="${G.p.cls}+"></canvas><p><b>Become a ${Pr.name}.</b> ${Pr.desc}</p><div class="box">${describe(Pr.stats)}<br>Gain <b>${ABILITIES[Pr.grant].name}</b> and new hero cards and talents.<br>${Object.values(Pr.asc).join(' · ')}</div><button class="big" data-a="ascend">Ascend</button><button data-a="later">Not yet</button>`);
+  show(`<h2 style="color:${Pr.color}">Ascension</h2><canvas class="portrait" width="160" height="208" data-spr="${G.p.cls}+"></canvas><p><b>Become a ${Pr.name}.</b> ${Pr.desc}</p><div class="box">${describe(Pr.stats)}<br>Gain <b>${ABILITIES[Pr.grant].name}</b> and new hero cards and talents.<br><b style="color:#ff8a7a">The march answers: foes grow much stronger.</b><br>${Object.values(Pr.asc).join(' · ')}</div><button class="big" data-a="ascend">Ascend</button><button data-a="later">Not yet</button>`);
 }
 function pause(){
   screen='pause';
@@ -1841,7 +1851,7 @@ if(hot&&hot.ready)hot.ready(boot);else boot({});
 const _newRun=newRun;
 newRun=function(cls){
   _newRun(cls);
-  Object.assign(G,{ult:0,buffs:[],gearRoll:{},locked:null,mastery:{},cp:0,soul:0,soulK:0,gold:0,story:[],shopOpen:0,shopT:110,quest:null,questT:45,ruins:0,secret:0,secretT:0,combos:0,hurtT:0,
+  Object.assign(G,{heroAt:undefined,ult:0,buffs:[],gearRoll:{},locked:null,mastery:{},cp:0,soul:0,soulK:0,gold:0,story:[],shopOpen:0,shopT:110,quest:null,questT:45,ruins:0,secret:0,secretT:0,combos:0,hurtT:0,
     endless:SAVE.mode==='endless',mods:Object.keys(MODS).filter(k=>(SAVE.mods||{})[k]),saveT:8});
   const C=CLASSES[cls],sec=secondPick(cls);
   if(sec){for(const id of C.also||[])delete G.abil[id];G.abil[sec]={rank:1,cd:.6}}
@@ -1892,7 +1902,7 @@ function combo(e,d,tags){
   if(e.freeze>0&&(tags.includes('Physical')||tags.includes('Bleed'))){e.freeze=0;e.chill=0;d*=1.8;G.combos++;ring(e.x,e.y,50,'#bff0ff');text(e.x,e.y-26,'SHATTER','#bff0ff',1)}
   if(e.dot.burn&&e.dot.poison&&chainDepth<2){const b=(e.dot.burn.dps+e.dot.poison.dps)*3;delete e.dot.poison;G.combos++;chainDepth++;
     ring(e.x,e.y,75,'#b8ff3a');text(e.x,e.y-26,'BLIGHTFIRE','#b8ff3a',1);for(const v of near(e.x,e.y,75,10))if(v!==e)hit(v,b,['Fire','Area']);chainDepth--;d+=b}
-  if(tags.includes('Storm')&&e.chill>0&&chainDepth<1){chainDepth++;G.combos++;for(const v of near(e.x,e.y,130,4))if(v!==e){G.fx.push({type:'bolt',pts:[[e.x,e.y],[v.x,v.y]],c:'#9fe4ff',t:.15,max:.15});hit(v,d*.4,['Storm'])}chainDepth--}
+  if(tags.includes('Storm')&&e.chill>0&&chainDepth<1&&Math.random()<.3){chainDepth++;G.combos++;for(const v of near(e.x,e.y,130,3))if(v!==e){G.fx.push({type:'bolt',pts:[[e.x,e.y],[v.x,v.y]],c:'#9fe4ff',t:.15,max:.15});hit(v,d*.25,['Storm'])}chainDepth--}
   return d;
 }
 
