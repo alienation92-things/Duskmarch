@@ -1,3 +1,5 @@
 *.png
 __pycache__/
 !art/custom/*.png
+!art/monsters/*.png
+!docs/*.png

@@ -96,12 +96,23 @@ def pixelate(im, w, h):
 def finish(art, bosses):
     heroes = {f.stem: (fill_holes if f.stem in ('warrior', 'mage', 'warlock') else frame)(Image.open(f).convert('RGBA')) for f in (Path(__file__).parent / 'custom').glob('*.png')}
     out = {}
-    for name in heroes:
+    monsters = {f.stem: outline(Image.open(f).convert('RGBA')) for f in (Path(__file__).parent / 'monsters').glob('*.png')}
+    for name in [*heroes, *monsters]:
         art.setdefault(name, None)
     for key, frames in art.items():
         if key == 'ground':
             g = unuri_any(frames[0]).convert('RGB').quantize(40, dither=Image.NONE).convert('RGB')
-            out[key] = [uri(g)]; continue
+            out[key] = [uri(g)]
+            lum = np.array(g, np.float32) @ np.array([.3, .55, .15], np.float32)
+            ash = np.clip(np.stack([lum * .95 + 4, lum * .68 + 4, lum * .62 + 6], -1), 0, 255)
+            rng = np.random.default_rng(5)
+            for y, x in zip(rng.integers(0, lum.shape[0] - 2, 380), rng.integers(0, lum.shape[1] - 2, 380)):
+                ash[y:y + 2, x:x + 2] = [(230, 110, 40), (150, 60, 30), (60, 50, 52)][rng.integers(3)]
+            out['ground2'] = [uri(Image.fromarray(ash.astype(np.uint8)))]
+            continue
+        if key in monsters:
+            out[key] = [uri(f) for f in walk(monsters[key])]
+            continue
         if key.rstrip('+') in heroes:
             base = heroes[key.rstrip('+')]
             if key.endswith('+'): base = ascend(base, TINT[key[:-1]])

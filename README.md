@@ -10,9 +10,13 @@ Edit files in `src/`, then run `python3 build.py` to rebuild `duskmarch.html`.
 
 - `art/render_sprites.py`: original 3D character models, rendered into `src/assets.js` (needs numpy and Pillow)
 - `art/pixel.py`: pixel-art pass; `art/custom/` holds the hero and companion images (the later ones are painted by `art/paint_heroes.py`)
-- `src/data.js`, `src/data2.js`, `src/data3.js` (talent keystones), `src/data4.js` (Shaman totems, Druid shapeshifting; keys 1-5 or the on-screen bar): classes, hero classes, talents, abilities, relics, synergies, enemies
+- `src/data.js`, `src/data2.js`, `src/data3.js` (talent keystones), `src/data7.js` (daily challenge, boss relics, map sites, pets), `src/data6.js` (gear, goals, looks, save backup), `src/data5.js` (maps, events, class tuning), `src/audio.js`, `src/data4.js` (Shaman totems, Druid shapeshifting; keys 1-5 or the on-screen bar): classes, hero classes, talents, abilities, relics, synergies, enemies
 - `src/game.js`: combat, spawning, level-up cards
 - `src/render.js`: art and effects
 - `src/ui.js`: menus, input, game loop
 
 `test.py` is a bot playtest (needs Python Playwright). Update the file paths in it before running.
+
+## Install on a phone
+
+`build.py` also writes an installable, offline-capable copy to `docs/`. To host it, enable GitHub Pages for the `main` branch, folder `/docs`, then open the page on your phone and choose "Add to Home Screen".

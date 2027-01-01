@@ -297,7 +297,41 @@ def stag():
     g.gem(c, 30, 4, '#8fd8ff', 8); g.gem(c, 68, 4, '#b060ff', 6)
     g.save('stag')
 
+def pet_hound():
+    g = Art(41); fur = ramp('#5a1c12', '#e0602a'); c = 40
+    g.line([(c + 12, 82), (c + 24, 72), (c + 22, 58)], ramp('#a83008', '#ffc040'), 5)
+    g.pair([(5, 82), (13, 80), (14, 102), (6, 103)], fur, BRONZE, c=c)
+    g.poly([(c - 14, 66), (c, 60), (c + 14, 66), (c + 10, 88), (c - 10, 88)], fur, BRONZE, .6)
+    g.pair([(8, 54), (19, 36), (17, 62)], fur, BRONZE, c=c)
+    g.poly([(c - 13, 52), (c, 46), (c + 13, 52), (c + 9, 68), (c, 76), (c - 9, 68)], fur, BRONZE)
+    for x in (-6, 4): g.px(c + x, 58, '#ffe060'); g.px(c + x + 1, 58, '#ffffff')
+    g.poly([(c - 3, 68), (c + 3, 68), (c, 72)], DARK); g.gem(c, 52, 3, '#ff9a2a', 6); g.gem(c, 80, 3, '#ff9a2a')
+    g.save('pet_hound')
+
+def pet_owl():
+    g = Art(42); f = ramp('#2c2c60', '#8a94e0'); c = 40
+    g.pair([(10, 56), (30, 50), (34, 70), (26, 66), (28, 82), (18, 74), (12, 86)], f, SILVER, .9, c=c)
+    g.oval([c - 14, 48, c + 14, 92], f, SILVER)
+    g.pair([(5, 52), (15, 38), (14, 58)], f, SILVER, c=c)
+    for s in (-1, 1): g.oval([c + s * 7 - 7, 55, c + s * 7 + 7, 69], BONE, GOLD); g.gem(c + s * 7, 62, 3, '#6fd8ff')
+    g.poly([(c - 3, 68), (c + 3, 68), (c, 76)], GOLD, GOLD)
+    for x, y in ((-6, 80), (5, 82), (0, 86)): g.poly([(c + x - 3, y), (c + x + 3, y), (c + x, y + 5)], BONE)
+    g.pair([(3, 91), (8, 91), (9, 98), (4, 97)], GOLD, GOLD, c=c)
+    g.save('pet_owl')
+
+def pet_sprite():
+    g = Art(43); leaf = ramp('#2a6a3a', '#a0f090'); c = 40
+    g.pair([(4, 68), (24, 44), (30, 60), (18, 70), (26, 82), (12, 82)], leaf, GOLD, .9, c=c)
+    g.tatters(leaf, GOLD, 70, 9, n=5, low=100, c=c)
+    g.poly([(c - 7, 66), (c + 7, 66), (c + 5, 84), (c - 5, 84)], leaf, GOLD)
+    g.oval([c - 8, 50, c + 8, 68], ramp('#b07a5a', '#ffe0c0'))
+    for x in (-4, 2): g.px(c + x, 59, '#2a8a4a'); g.px(c + x + 1, 59, '#ffffff')
+    g.poly([(c - 10, 54), (c, 40), (c + 10, 54), (c, 51)], ramp('#a03a70', '#ffa0d0'), GOLD)
+    g.gem(c, 74, 4, '#8dff9a', 12)
+    g.save('pet_sprite')
+
 if __name__ == '__main__':
+    pet_hound(); pet_owl(); pet_sprite()
     bear(); cat(); stag()
     totem('totemstorm', '#6ad8ff', ('#1e2a66', '#6a80e0'), 13); totem('totemstone', '#e0b060', ('#4a4038', '#a89880'), 14); totem('totemspring', '#6fffd0', ('#14564a', '#48c8a0'), 15)
     for f in (paladin, hunter, rogue, priest, shaman, druid, wolf, totem, treant): f()
