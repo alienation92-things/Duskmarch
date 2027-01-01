@@ -30,7 +30,8 @@ JS="""([cls,prof,bal])=>{
     if(prof==='veteran'&&!G.p.hero&&G.level>=12)choosePath(window.HPATH!==undefined?window.HPATH:Math.random()*3|0);
     while(G.pending>0){const k=drawCards();(k.find(q=>q.kind==='EVOLUTION')||k.find(q=>q.key[0]==='a')||k[0]).do();recalc();G.pending--}G.chest=0;
     autoChoose();if(G.boon>0){G.boon--}G.story=[];G.shopOpen=0;
-    if(G.ult>=100&&near(G.p.x,G.p.y,250).length>8)ultimate();if(G.soul>=2)spend(G.p.hp<G.p.max*.5?'heal':'fire');
+    if(G.ult>=100&&near(G.p.x,G.p.y,250).length>8)ultimate();if(G.p.hero&&near(G.p.x,G.p.y,220).length>6){screen='run';usePower();screen='x'}
+    if(G.soul>=2)spend(G.p.hp<G.p.max*.5?'heal':'fire');
   }
   return [Math.round(G.won?720:G.t),G.won?1:0,+low.toFixed(2)];
 }"""

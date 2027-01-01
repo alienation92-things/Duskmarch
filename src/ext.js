@@ -223,10 +223,10 @@ function extraHub(){
   const opts=secondOptions(sel),two=mastered().length>=2;
   const inner=`${opts.length?`<p class="sub">Second starting skill</p>${chips('second',[['',CLASSES[sel].also?'Usual':'None',!secondPick(sel)],...opts.map(k=>[k,ABILITIES[k].icon+' '+ABILITIES[k].name,secondPick(sel)===k])])}`:''}
   <p class="sub">Legacy perk ${two?'':'(reach class level 10 with two classes)'}</p>${two?chips('legacy',[['','None',!legacyFor(sel)],...mastered().filter(k=>k!==sel).map(k=>[k,`${LEGACY[k][0]} <small>${CLASSES[k].name}</small>`,legacyFor(sel)===k])]):''}
-  <p class="sub">Mode</p>${chips('mode',[['story','Story',SAVE.mode!=='endless'],['endless',`Endless${SAVE.endlessBest?' · best '+SAVE.endlessBest:''}`,SAVE.mode==='endless']])}
+  <p class="sub">Mode</p>${chips('mode',[['story','Story',!SAVE.mode||SAVE.mode==='story'],['endless',`Endless${SAVE.endlessBest?' · best '+SAVE.endlessBest:''}`,SAVE.mode==='endless'],['rush','Boss Rush',SAVE.mode==='rush'],['tower',`Tower${SAVE.towerBest?' · floor '+SAVE.towerBest:''}`,SAVE.mode==='tower']])}
   <p class="sub">Modifiers, for extra rewards</p>${chips('mod',Object.entries(MODS).map(([k,m])=>[k,`${m[0]} <small>${m[1]} · +${m[2]*100}%</small>`,(SAVE.mods||{})[k]]))}
 `;
-  const on=[secondPick(sel)&&'2nd skill',legacyFor(sel)&&'legacy',SAVE.mode==='endless'&&'endless',...Object.keys(MODS).filter(k=>(SAVE.mods||{})[k]).map(k=>MODS[k][0])].filter(Boolean);
+  const on=[secondPick(sel)&&'2nd skill',legacyFor(sel)&&'legacy',SAVE.mode==='endless'&&'endless',SAVE.mode==='rush'&&'boss rush',SAVE.mode==='tower'&&'tower',...Object.keys(MODS).filter(k=>(SAVE.mods||{})[k]).map(k=>MODS[k][0])].filter(Boolean);
   const r=savedRun();
   return `<details class="opts" ${optsOpen?'open':''} ontoggle="optsOpen=this.open"><summary>Run options${on.length?' · '+on.join(', '):''}</summary>${inner}</details>${r?`<button class="big" data-a="continue">Resume run · ${CLASSES[r.p.cls].name}, level ${r.level}, ${fmt(r.t)}</button>`:''}`;
 }

@@ -42,3 +42,6 @@ Each class now has three hero paths. New: Juggernaut, Pyromancer, Hexlord, Guard
 
 ## Legendary heroes
 One per class. Unlock by killing the Hollow King with that class on Nightmare or Torment.
+
+## Living world and modes (src/ext3.js)
+Day and night, weather, barrels/ice/bonfires, visitors, hero voices, adaptive bosses, nemesis, dark bargains, 36 hero powers (button or E), skill runes, Boss Rush, Tower, hero masteries with gilded looks, run history.

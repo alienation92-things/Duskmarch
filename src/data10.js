@@ -87,7 +87,7 @@ for(const [c,name,desc,stats,id,sname,icon,type,tags,s,per] of MYTHS){
   HEROES[c].push({name,color:'#ffb020',desc,stats:{...stats,f_secondWind:1},grant:id,tree,pool:[id],asc:{},myth:1});
 }
 const mythUnlocked=c=>!!(SAVE.sandbox||meta(c).myth);
-const heroSkin=(c=G.p.cls,i=G.heroPath||0)=>c+'+'+(i||'');
+let heroSkin=(c=G.p.cls,i=G.heroPath||0)=>c+'+'+(i||'');
 const setPrestige=(c,i)=>{if(HEROES[c])CLASSES[c].prestige=HEROES[c][i||0]};
 
 /* ---- gear: three slots, sets, and legendaries that only bosses drop ---- */

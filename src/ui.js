@@ -86,7 +86,7 @@ function pause(){
 }
 function runSummary(){
   const rows=Object.entries(G.dmg).sort((a,b)=>b[1]-a[1]),total=rows.reduce((s,x)=>s+x[1],0)||1,top=rows[0]?rows[0][1]:1;
-  const name=k=>ABILITIES[k]?ABILITIES[k].icon+' '+ABILITIES[k].name:k==='gear'?'🎒 Gear':k==='pet'?'🐾 Companion':'✨ Other effects';
+  const name=k=>ABILITIES[k]?ABILITIES[k].icon+' '+ABILITIES[k].name:k==='gear'?'🎒 Gear':k==='pet'?'🐾 Companion':k==='power'?'⚡ Hero power':k==='world'?'🌩️ The world':'✨ Other effects';
   return `<div class="box">${!G.won&&G.p.hp<=0&&G.lastHit?`<b>Felled by ${G.lastHit}</b><br>`:''}<b>Damage dealt</b>${rows.slice(0,7).map(([k,v])=>`<div class="dmg"><i style="width:${100*v/top}%"></i><span>${name(k)}</span><em>${Math.round(100*v/total)}%</em></div>`).join('')}</div>`;
 }
 function goals(){
