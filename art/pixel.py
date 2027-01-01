@@ -129,6 +129,8 @@ def finish(art, bosses):
         pix = [pixelate(unuri_any(u), w, h) for u in frames]
         out[key] = [uri(f) for f in pix]
         if key in TINT: out[key + '+'] = [uri(ascend(f, TINT[key])) for f in pix]
+    from paint_paths import sprites   # one painted sprite per hero class
+    for k, im in sprites().items(): out[k] = [uri(f) for f in walk(im)]
     return out
 
 unuri_any = unuri

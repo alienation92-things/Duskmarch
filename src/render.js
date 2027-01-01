@@ -17,7 +17,7 @@ const OUT='#140e1a';
 function poly(c,fill,p){c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.closePath();c.lineWidth=2;c.strokeStyle=OUT;c.stroke();c.fillStyle=fill;c.fill()}
 function load(src,w,h){const s=new Image();s.src=src;return {s,w,h}}
 function buildSprites(){
-  for(const k in CLASSES)for(const n of [k,k+'+'])SPR[n]=ART[n].map(u=>load(u,80,104));
+  for(const k in CLASSES)for(const n of [k,k+'+',k+'+1',k+'+2',k+'+3'])SPR[n]=ART[n].map(u=>load(u,80,104));
   for(const k of Object.keys(PETS))SPR['pet_'+k]=ART['pet_'+k].map(u=>load(u,72,90));
   for(const k of ['wolf','totem','treant','totemstorm','totemstone','totemspring','bear','cat','stag'])SPR[k]=ART[k].map(u=>load(u,72,90));
   for(const k in ENEMIES)SPR[k]=ART[k].map(u=>load(u,72,90));
@@ -143,7 +143,7 @@ function render(){
     if(e.m){const m=e.m,col=ABILITIES[m.id].color;shadow(m.x,m.y+8,9);
       const pet=ABILITIES[m.id].pet;
       if(pet==='wolf'){put(SPR.wolf[(G.t*16+m.i|0)%SPR.wolf.length],m.x,m.y+12,.9,P.face)}
-      else if(m.id==='mirror'||pet==='mirror'){cx.globalAlpha=.55;put(SPR[P.cls+'+'][(G.t*16+m.i|0)%SPR[P.cls+'+'].length],m.x,m.y+12,.75,P.face);cx.globalAlpha=1}else{put(SPR.imp[(G.t*16+m.i|0)%SPR.imp.length],m.x,m.y+12,.8);circle(m.x,m.y,13,col,2,.8)}
+      else if(m.id==='mirror'||pet==='mirror'){cx.globalAlpha=.55;put(SPR[heroSkin()][(G.t*16+m.i|0)%SPR[heroSkin()].length],m.x,m.y+12,.75,P.face);cx.globalAlpha=1}else{put(SPR.imp[(G.t*16+m.i|0)%SPR.imp.length],m.x,m.y+12,.8);circle(m.x,m.y,13,col,2,.8)}
       continue}
     if(Math.abs(e.x-P.x)>vw||Math.abs(e.y-P.y)>vh)continue;
     shadow(e.x,e.y+e.r,e.r*1.1);
@@ -186,7 +186,7 @@ function render(){
   { // the hero goes on top of the crowd and effects
     if(P.hero){const H=CLASSES[P.cls].prestige;circle(P.x,P.y+6,28,H.color,2,.7);if(H.myth){circle(P.x,P.y+6,36+Math.sin(G.t*4)*3,H.color,3,.8);circle(P.x,P.y+6,45,H.color,1,.4)}}
     shadow(P.x,P.y+14,18);cx.save();cx.translate(P.x,P.y+14);cx.scale(1,.4);circle(0,0,26,'#ffd76a',5,1);cx.restore();
-    const set=SPR[P.form?FORMS[P.form].art:P.cls+(P.hero?'+':'')],sp=set[P.walk?(P.walk*1.6|0)%set.length:0],sc=P.form?FORMS[P.form].scale:1,y=P.y+14-Math.abs(Math.sin(P.walk*.8*Math.PI/2))*2;
+    const set=SPR[P.form?FORMS[P.form].art:P.hero?heroSkin():P.cls],sp=set[P.walk?(P.walk*1.6|0)%set.length:0],sc=P.form?FORMS[P.form].scale:1,y=P.y+14-Math.abs(Math.sin(P.walk*.8*Math.PI/2))*2;
     const lunge=Math.max(0,P.atk||0)/.18,lx=P.x+P.face*Math.sin(lunge*Math.PI)*7;
     const o=silhouette(sp,P.inv>0&&(G.t*20|0)%2?'#ff5a5a':'#fff2b0');for(const [dx,dy] of[[-1.6,0],[1.6,0],[0,-1.6],[0,1.6]])put(sp,lx+dx,y+dy,sc,P.face,-.06*lunge,o);
 put(sp,lx,y,sc,P.face,-.06*lunge);const L=curLook();if(L){cx.globalAlpha=.5;put(sp,lx,y,sc,P.face,-.06*lunge,silhouette(sp,L.color));cx.globalAlpha=1}
