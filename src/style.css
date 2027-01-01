@@ -24,7 +24,7 @@ button:hover{background:#3a3052}
 .panel.wide{width:min(720px,100%)}
 h1{font:800 clamp(30px,9vw,46px) Georgia,serif;color:#ffd76a;letter-spacing:3px}h2{font:800 24px Georgia,serif;color:#ffd76a}
 .sub,.dim,.soon{color:#a99fbc}.soon{font-size:12px}
-.row{display:flex;gap:8px}.row>button{flex:1}
+.row{display:flex;flex-wrap:wrap;gap:8px}.row>button{flex:1 1 84px;min-width:0}
 .big{background:#a8452f;border-color:#ffb27a;font-weight:800;font-size:17px;padding:13px}.big:hover{background:#c1533a}
 button.on{border-color:#ffd76a;background:#4a3a66}
 .classes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -70,3 +70,4 @@ button[data-a=diff]{flex:1;font-size:13px}button[data-a=diff] small{display:bloc
 .cardwrap{position:relative}.cardwrap .card{width:100%}.cardwrap .lock{position:absolute;right:4px;top:4px;margin:0;padding:3px 7px;font-size:13px;width:auto;opacity:.6}.cardwrap .lock.on{opacity:1;border-color:#ffd76a}
 .opts{background:#0005;border:1px solid #4a3d66;border-radius:10px;padding:8px;margin:8px 0}.opts summary{cursor:pointer;font-weight:700;font-size:13px}
 .box>button{display:block;margin:6px auto 0}
+.panel{min-width:0;box-sizing:border-box}.panel button{max-width:100%;overflow-wrap:anywhere}.row.pets>button{flex-basis:64px}

@@ -269,6 +269,7 @@ const tormentOpen=()=>SAVE.sandbox||!!SAVE.nightmareWon;
 const _extraHub=extraHub;
 extraHub=function(){
   const t=tormentOpen();
+  if(!t&&(DIFFS[SAVE.diff]||{}).torment){SAVE.diff='nightmare';persist()}
   return `<div class="row"><button data-a="camp">Camp</button><button data-a="quests">Quests</button><button data-a="beast">Bestiary</button></div>
   ${t?`<p class="sub">Torment ranks</p><div class="chips">${TORMENT.map((r,i)=>`<button class="${SAVE.diff==='torment'+(i+1)?'on':''}" data-a="diff" data-v="torment${i+1}">${DIFFS['torment'+(i+1)].name} <small>${r}</small></button>`).join('')}</div>`:'<p class="sub">Win on Nightmare to open Torment ranks.</p>'}${_extraHub()}`;
 };

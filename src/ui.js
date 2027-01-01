@@ -12,7 +12,7 @@ function hub(){
   const C=CLASSES[sel],m=meta(sel),h=heroUnlocked(sel);
   show(`<h1>DUSKMARCH</h1><p class="sub">Hold the march until its last boss falls.</p>
   <div class="row maps">${Object.entries(MAPS).map(([k,v])=>`<button class="${(SAVE.map||'march')===k?'on':''}" data-a="map" data-v="${k}"><b>${v.name}</b><small>${v.desc}</small></button>`).join('')}</div>
-  <div class="row">${Object.entries(DIFFS).map(([k,v])=>`<button class="${(SAVE.diff||'normal')===k?'on':''}" data-a="diff" data-v="${k}">${v.name}${v.reward>1?` <small>+${Math.round((v.reward-1)*100)}% rewards</small>`:''}</button>`).join('')}</div>
+  <div class="row">${Object.entries(DIFFS).filter(([k,v])=>!v.torment).map(([k,v])=>`<button class="${(SAVE.diff||'normal')===k?'on':''}" data-a="diff" data-v="${k}">${v.name}${v.reward>1?` <small>+${Math.round((v.reward-1)*100)}% rewards</small>`:''}</button>`).join('')}</div>
   <div class="classes">${Object.entries(CLASSES).map(([k,c])=>`<button class="cls ${k===sel?'on':''}" data-a="sel" data-v="${k}" style="--c:${c.color}"><canvas width="160" height="208" data-spr="${k}${heroUnlocked(k)?'+':''}"></canvas><b>${c.name}</b><small>Lv ${meta(k).level}${heroUnlocked(k)?' ★':''}</small></button>`).join('')}</div>
   <div class="box"><b style="color:${C.color}">${C.name}</b> ${C.blurb}<br><span class="dim">Starts with ${ABILITIES[C.start].name}.</span>
   <div class="cbar"><div style="width:${m.level>=MAX_CL?100:100*m.xp/clNeed(m.level)}%"></div></div>

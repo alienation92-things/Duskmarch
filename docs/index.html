@@ -31,7 +31,7 @@ button:hover{background:#3a3052}
 .panel.wide{width:min(720px,100%)}
 h1{font:800 clamp(30px,9vw,46px) Georgia,serif;color:#ffd76a;letter-spacing:3px}h2{font:800 24px Georgia,serif;color:#ffd76a}
 .sub,.dim,.soon{color:#a99fbc}.soon{font-size:12px}
-.row{display:flex;gap:8px}.row>button{flex:1}
+.row{display:flex;flex-wrap:wrap;gap:8px}.row>button{flex:1 1 84px;min-width:0}
 .big{background:#a8452f;border-color:#ffb27a;font-weight:800;font-size:17px;padding:13px}.big:hover{background:#c1533a}
 button.on{border-color:#ffd76a;background:#4a3a66}
 .classes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -77,6 +77,7 @@ button[data-a=diff]{flex:1;font-size:13px}button[data-a=diff] small{display:bloc
 .cardwrap{position:relative}.cardwrap .card{width:100%}.cardwrap .lock{position:absolute;right:4px;top:4px;margin:0;padding:3px 7px;font-size:13px;width:auto;opacity:.6}.cardwrap .lock.on{opacity:1;border-color:#ffd76a}
 .opts{background:#0005;border:1px solid #4a3d66;border-radius:10px;padding:8px;margin:8px 0}.opts summary{cursor:pointer;font-weight:700;font-size:13px}
 .box>button{display:block;margin:6px auto 0}
+.panel{min-width:0;box-sizing:border-box}.panel button{max-width:100%;overflow-wrap:anywhere}.row.pets>button{flex-basis:64px}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0d0914"><meta name="apple-mobile-web-app-capable" content="yes"></head>
 <body>
@@ -1715,7 +1716,7 @@ function hub(){
   const C=CLASSES[sel],m=meta(sel),h=heroUnlocked(sel);
   show(`<h1>DUSKMARCH</h1><p class="sub">Hold the march until its last boss falls.</p>
   <div class="row maps">${Object.entries(MAPS).map(([k,v])=>`<button class="${(SAVE.map||'march')===k?'on':''}" data-a="map" data-v="${k}"><b>${v.name}</b><small>${v.desc}</small></button>`).join('')}</div>
-  <div class="row">${Object.entries(DIFFS).map(([k,v])=>`<button class="${(SAVE.diff||'normal')===k?'on':''}" data-a="diff" data-v="${k}">${v.name}${v.reward>1?` <small>+${Math.round((v.reward-1)*100)}% rewards</small>`:''}</button>`).join('')}</div>
+  <div class="row">${Object.entries(DIFFS).filter(([k,v])=>!v.torment).map(([k,v])=>`<button class="${(SAVE.diff||'normal')===k?'on':''}" data-a="diff" data-v="${k}">${v.name}${v.reward>1?` <small>+${Math.round((v.reward-1)*100)}% rewards</small>`:''}</button>`).join('')}</div>
   <div class="classes">${Object.entries(CLASSES).map(([k,c])=>`<button class="cls ${k===sel?'on':''}" data-a="sel" data-v="${k}" style="--c:${c.color}"><canvas width="160" height="208" data-spr="${k}${heroUnlocked(k)?'+':''}"></canvas><b>${c.name}</b><small>Lv ${meta(k).level}${heroUnlocked(k)?' ★':''}</small></button>`).join('')}</div>
   <div class="box"><b style="color:${C.color}">${C.name}</b> ${C.blurb}<br><span class="dim">Starts with ${ABILITIES[C.start].name}.</span>
   <div class="cbar"><div style="width:${m.level>=MAX_CL?100:100*m.xp/clNeed(m.level)}%"></div></div>
@@ -2536,6 +2537,7 @@ const tormentOpen=()=>SAVE.sandbox||!!SAVE.nightmareWon;
 const _extraHub=extraHub;
 extraHub=function(){
   const t=tormentOpen();
+  if(!t&&(DIFFS[SAVE.diff]||{}).torment){SAVE.diff='nightmare';persist()}
   return `<div class="row"><button data-a="camp">Camp</button><button data-a="quests">Quests</button><button data-a="beast">Bestiary</button></div>
   ${t?`<p class="sub">Torment ranks</p><div class="chips">${TORMENT.map((r,i)=>`<button class="${SAVE.diff==='torment'+(i+1)?'on':''}" data-a="diff" data-v="torment${i+1}">${DIFFS['torment'+(i+1)].name} <small>${r}</small></button>`).join('')}</div>`:'<p class="sub">Win on Nightmare to open Torment ranks.</p>'}${_extraHub()}`;
 };
