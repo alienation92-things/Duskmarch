@@ -36,3 +36,6 @@ Skill paths at rank 3, class fusions, a second hero class for each class, three 
 legendaries, scrap and a forge, cursed altars, route choices between bosses, boss weaknesses and monster factions,
 camp buildings, recruitable companions with talents, class quest lines, Torment ranks and a bestiary.
 Data is in `src/data10.js`, logic in `src/ext2.js`.
+
+## Third hero classes
+Each class now has three hero paths. New: Juggernaut, Pyromancer, Hexlord, Guardian, Trapper, Venomancer, Inquisitor, Spiritwalker, Stargazer.

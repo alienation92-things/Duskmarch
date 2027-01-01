@@ -827,14 +827,26 @@ const ALT=[
   ['shaman','Tidecaller','#5ae8c8','The healing shaman: waters that mend and crush.',{healing:.4,regen:4,barrier:25},'a_shaman','Healing Tide','💧','aura','Nature Frost Area',{dmg:38,cd:.9,r:150,heal:1.6,chill:1.5},{dmg:12,r:8}],
   ['druid','Wildheart','#c8e05a','Tooth, claw and fury.',{dmg:.2,formDmg:.4,armor:4},'a_druid','Stampeding Herd','🦬','summon','Summon Physical Nature',{dmg:34,cd:.7,count:3,pet:'wolf'},{dmg:11,count:.3}]
 ];
+const THIRD=[
+  ['warrior','Juggernaut','#c0a080','Nothing moves you. The ground moves instead.',{hpPct:.25,armor:4,area:.15},'b_warrior','Seismic Slam','🌋','nova','Physical Area',{dmg:125,cd:3.4,r:190,stun:.8},{dmg:38,r:9}],
+  ['mage','Pyromancer','#ff7a30','Everything burns, and keeps burning.',{dmg_Fire:.35,dmg_DoT:.3,dur:.2},'b_mage','Phoenix Flame','🐦‍🔥','bolt','Fire Projectile',{dmg:70,cd:1.5,speed:430,count:2,pierce:3,boom:70,burn:18,shape:'fire'},{dmg:22,count:.25}],
+  ['warlock','Hexlord','#9bff5a','Curses that outlive their victims.',{dmg_DoT:.4,dur:.35,exDmg:.15},'b_warlock','Soul Rot','🦠','curse','Shadow DoT',{dmg:34,cd:3,targets:6,time:6},{dmg:11,targets:.6}],
+  ['paladin','Guardian','#8ad8c8','The wall between the march and its prey.',{barrier:40,armor:10,thorns:40},'b_paladin','Sacred Bulwark','🔰','consecrate','Holy Area Ward',{dmg:36,cd:5,r:140,time:4,shield:24},{dmg:12,shield:5}],
+  ['hunter','Trapper','#c8b060','Let them come to you.',{area:.25,dur:.3,exDmg:.2},'b_hunter','Blast Trap','💥','trap','Physical Fire Trap',{dmg:80,cd:2.4,r:85,count:3,burn:12},{dmg:26,count:.35}],
+  ['rogue','Venomancer','#7ae040','One scratch is enough.',{dmg_Poison:.5,dmg_DoT:.25,dur:.25},'b_rogue','Venom Rain','🌧️','zone','Poison Area',{dmg:32,cd:2.8,r:115,time:4,poison:19},{dmg:10,r:6}],
+  ['priest','Inquisitor','#ffb040','Judge, and burn what is found wanting.',{dmg:.2,crit:.12,execute:.07},'b_priest','Pyre','🕯️','strike','Holy Fire',{dmg:90,cd:2.2,count:2,r:65,delay:.4,burn:14},{dmg:28,count:.3}],
+  ['shaman','Spiritwalker','#c0a8ff','Never walk alone: the ancestors hunt beside you.',{dmg_Summon:.4,speed:.15,dur:.2},'b_shaman','Ancestral Pack','👻','summon','Summon Storm',{dmg:30,cd:.7,count:3,pet:'wolf'},{dmg:10,count:.3}],
+  ['druid','Stargazer','#a8b8ff','The night sky answers.',{dmg_Arcane:.35,haste:.1,area:.15},'b_druid','Lunar Lance','🌠','chain','Arcane Nature',{dmg:52,cd:1.2,jumps:4,count:2},{dmg:16,jumps:.5}]
+];
 const HEROES={};
-for(const [c,name,color,desc,stats,id,sname,icon,type,tags,s,per] of ALT){
+for(const [c,name,color,desc,stats,id,sname,icon,type,tags,s,per] of [...ALT,...THIRD]){
   AB(c,id,sname,icon,type,tags,s,per,null,'Hero skill of the '+name+'.',1);
-  const main=CLASSES[c].prestige,tree=main.tree.map(n=>[...n]);
+  const main=HEROES[c]?HEROES[c][0]:CLASSES[c].prestige,tree=main.tree.map(n=>[...n]);
   const cap=tree[tree.length-1];cap[7]={grant:id,mods:[[id,'dmg*1.4']],text:`Gain ${sname}, 40% stronger`};
-  HEROES[c]=[main,{name,color,desc,stats,grant:id,tree,pool:[id],asc:{}}];
+  (HEROES[c]=HEROES[c]||[main]).push({name,color,desc,stats,grant:id,tree,pool:[id],asc:{}});
+  if(HEROES[c].length>1)CLASSES[c].prestige=main;
 }
-const setPrestige=(c,i)=>{if(HEROES[c])CLASSES[c].prestige=HEROES[c][i?1:0]};
+const setPrestige=(c,i)=>{if(HEROES[c])CLASSES[c].prestige=HEROES[c][i||0]};
 
 /* ---- gear: three slots, sets, and legendaries that only bosses drop ---- */
 const SLOTS={weapon:'Weapon',armor:'Armor',charm:'Charm'};
@@ -1721,7 +1733,7 @@ function hub(){
   <div class="box"><b style="color:${C.color}">${C.name}</b> ${C.blurb}<br><span class="dim">Starts with ${ABILITIES[C.start].name}.</span>
   <div class="cbar"><div style="width:${m.level>=MAX_CL?100:100*m.xp/clNeed(m.level)}%"></div></div>
   <small>Class level ${m.level} · ${m.level>=MAX_CL?'max':Math.floor(m.xp)+' / '+clNeed(m.level)+' XP'}${nextPerk(m.level)?`<br>Level ${nextPerk(m.level)[0]}: ${nextPerk(m.level)[1]}`:''}</small><br>
-  <b style="color:${C.prestige.color}">Hero class: ${C.prestige.name}</b> ${h?'Unlocked. Ascend at run level 12.':'Reach class level 8 and slay a boss to unlock.'}<br><span class="dim">${C.prestige.desc}</span></div>
+  <b>Hero classes: ${HEROES[sel].map(H=>`<span style="color:${H.color}">${H.name}</span>`).join(', ')}</b> ${h?'Unlocked. Pick one at run level 12.':'Reach class level 8 and slay a boss to unlock.'}</div>
   <div class="row pets">${[['','🚫','No pet'],...Object.entries(PETS).map(([k,v])=>[k,v.icon,v.name])].map(([k,i,n])=>`<button class="${(SAVE.pet||'')===k?'on':''}" data-a="pet" data-v="${k}">${i}<small>${n}${k?' '+petLevel(k):''}</small></button>`).join('')}</div>
   ${PETS[SAVE.pet]?`<p class="sub">${PETS[SAVE.pet].desc}. It levels up as you play.</p>`:''}
   ${extraHub()}

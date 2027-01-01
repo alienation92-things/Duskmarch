@@ -17,7 +17,7 @@ function hub(){
   <div class="box"><b style="color:${C.color}">${C.name}</b> ${C.blurb}<br><span class="dim">Starts with ${ABILITIES[C.start].name}.</span>
   <div class="cbar"><div style="width:${m.level>=MAX_CL?100:100*m.xp/clNeed(m.level)}%"></div></div>
   <small>Class level ${m.level} · ${m.level>=MAX_CL?'max':Math.floor(m.xp)+' / '+clNeed(m.level)+' XP'}${nextPerk(m.level)?`<br>Level ${nextPerk(m.level)[0]}: ${nextPerk(m.level)[1]}`:''}</small><br>
-  <b style="color:${C.prestige.color}">Hero class: ${C.prestige.name}</b> ${h?'Unlocked. Ascend at run level 12.':'Reach class level 8 and slay a boss to unlock.'}<br><span class="dim">${C.prestige.desc}</span></div>
+  <b>Hero classes: ${HEROES[sel].map(H=>`<span style="color:${H.color}">${H.name}</span>`).join(', ')}</b> ${h?'Unlocked. Pick one at run level 12.':'Reach class level 8 and slay a boss to unlock.'}</div>
   <div class="row pets">${[['','🚫','No pet'],...Object.entries(PETS).map(([k,v])=>[k,v.icon,v.name])].map(([k,i,n])=>`<button class="${(SAVE.pet||'')===k?'on':''}" data-a="pet" data-v="${k}">${i}<small>${n}${k?' '+petLevel(k):''}</small></button>`).join('')}</div>
   ${PETS[SAVE.pet]?`<p class="sub">${PETS[SAVE.pet].desc}. It levels up as you play.</p>`:''}
   ${extraHub()}

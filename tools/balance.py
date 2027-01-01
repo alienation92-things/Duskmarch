@@ -27,7 +27,7 @@ JS="""([cls,prof,bal])=>{
     if(cls==='druid'&&i%40===0){const close=near(G.p.x,G.p.y,110,12).length,f=G.p.hp<G.p.max*.4?'grove':close>=6?'bear':G.enemies.some(e=>e.boss)?'stag':G.level<8?null:'stag';if((G.p.form||null)!==f)shift(f)}
     update(.05,...bot());
     if(G.t>180)low=Math.min(low,Math.max(0,G.p.hp/G.p.max));
-    if(prof==='veteran'&&!G.p.hero&&G.level>=12)choosePath(Math.random()<.5?1:0);
+    if(prof==='veteran'&&!G.p.hero&&G.level>=12)choosePath(window.HPATH!==undefined?window.HPATH:Math.random()*3|0);
     while(G.pending>0){const k=drawCards();(k.find(q=>q.kind==='EVOLUTION')||k.find(q=>q.key[0]==='a')||k[0]).do();recalc();G.pending--}G.chest=0;
     autoChoose();if(G.boon>0){G.boon--}G.story=[];G.shopOpen=0;
     if(G.ult>=100&&near(G.p.x,G.p.y,250).length>8)ultimate();if(G.soul>=2)spend(G.p.hp<G.p.max*.5?'heal':'fire');
