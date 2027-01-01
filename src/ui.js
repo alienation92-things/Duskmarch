@@ -173,5 +173,5 @@ function loop(now){
 }
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>({sel}));
-function boot(d){if(d&&CLASSES[d.sel])sel=d.sel;buildSprites();buildGround();resize();hub();requestAnimationFrame(loop)}
+function boot(d){if(d&&CLASSES[d.sel])sel=d.sel;buildSprites().then(()=>{buildGround();resize();hub();requestAnimationFrame(loop)})}
 if(hot&&hot.ready)hot.ready(boot);else boot({});
