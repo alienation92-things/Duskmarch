@@ -39,3 +39,6 @@ Data is in `src/data10.js`, logic in `src/ext2.js`.
 
 ## Third hero classes
 Each class now has three hero paths. New: Juggernaut, Pyromancer, Hexlord, Guardian, Trapper, Venomancer, Inquisitor, Spiritwalker, Stargazer.
+
+## Legendary heroes
+One per class. Unlock by killing the Hollow King with that class on Nightmare or Torment.

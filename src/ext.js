@@ -116,7 +116,7 @@ function onKill(e){
   if(e.affix==='Splitting'&&G.enemies.length<360)for(let i=0;i<3;i++){spawnEnemy(e.key);const m=G.enemies[G.enemies.length-1];m.x=e.x+rand(-30,30);m.y=e.y+rand(-30,30);m.hp=m.max=e.max/14;m.xp=2}
   if(G.quest){if(G.quest.type==='slay')G.quest.n++;if(G.quest.type==='elite'&&e.elite&&!e.hoarder)G.quest.n++}
   if(e.boss){
-    if(e.secret){SAVE.ach.hollow=1;persist();G.story.push(['The Hollow King',STORY.hollow[0]])}
+    if(e.secret){const m=meta(P.cls);if(!m.myth&&(G.diff==='nightmare'||curDiff().torment)){m.myth=1;G.banner={s:'LEGENDARY UNLOCKED: '+HEROES[P.cls][3].name,t:5}}SAVE.ach.hollow=1;persist();G.story.push(['The Hollow King',STORY.hollow[0]])}
     else{const i=curMap().bosses.findIndex(b=>b.name===e.name);if(i>=0)G.story.push([e.name+' has fallen',STORY[G.map][i]])}
     if(e.final&&G.endless)e.final=0;
   }

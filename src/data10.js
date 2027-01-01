@@ -67,6 +67,26 @@ for(const [c,name,color,desc,stats,id,sname,icon,type,tags,s,per] of [...ALT,...
   (HEROES[c]=HEROES[c]||[main]).push({name,color,desc,stats,grant:id,tree,pool:[id],asc:{}});
   if(HEROES[c].length>1)CLASSES[c].prestige=main;
 }
+/* legendary heroes: fourth path, earned by killing the Hollow King on Nightmare or Torment */
+const MYTHS=[
+  ['warrior','Worldbreaker','The march breaks on you.',{dmg:.35,area:.3,hpPct:.35,armor:8},'m_warrior','Cataclysm','☄️','nova','Physical Fire Area',{dmg:420,cd:2.2,r:250,stun:.8,burn:80},{dmg:120,r:10}],
+  ['mage','Chronomancer','You stop the clock. They do not.',{dmg:.35,haste:.25,area:.2},'m_mage','Time Fracture','⏳','zone','Arcane Frost Area',{dmg:130,cd:2,r:165,time:5,chill:2.5},{dmg:38,r:7}],
+  ['warlock','Voidcaller','Something answers from the other side.',{dmg:.4,area:.25,leech:.03},'m_warlock','Abyssal Rift','🕳️','strike','Shadow Area',{dmg:140,cd:2.1,count:4,r:95,delay:.45},{dmg:42,count:.3}],
+  ['paladin','Seraph','Dawn walks beside you.',{dmg:.35,barrier:60,armor:8,regen:3},'m_paladin','Wings of Dawn','🪽','orbit','Holy Area',{dmg:300,cd:.3,count:8,r:110},{dmg:85,count:.3}],
+  ['hunter','Starfall Ranger','No arrow misses.',{dmg:.35,crit:.15,critDmg:.4,proj:2},'m_hunter','Heartseeker Volley','🌟','bolt','Physical Arcane Projectile',{dmg:105,cd:.9,speed:520,count:5,pierce:4,shape:'arrow'},{dmg:30,count:.35}],
+  ['rogue','Deathless Shade','Already dead. Still cutting.',{dmg:.35,crit:.15,speed:.2,leech:.03},'m_rogue','Thousand Cuts','🗡️','chain','Physical Shadow Bleed',{dmg:90,cd:.7,jumps:8,count:2},{dmg:28,jumps:.6}],
+  ['priest','Archon','Your word is the last one.',{dmg:.35,execute:.1,barrier:50,haste:.15},'m_priest','Judgment Ray','🔆','chain','Holy Fire',{dmg:125,cd:1,jumps:6,count:2},{dmg:38,jumps:.5}],
+  ['shaman','Tempest Ascendant','You are the storm.',{dmg:.35,haste:.2,speed:.15},'m_shaman','Worldstorm','🌩️','strike','Storm Nature',{dmg:105,cd:1.3,count:4,r:80,delay:.3},{dmg:32,count:.35}],
+  ['druid','Worldtree','The forest remembers, and it is angry.',{dmg:.3,hpPct:.4,regen:5,area:.25},'m_druid','Verdant Wrath','🌲','consecrate','Nature Holy Area Ward',{dmg:105,cd:3.5,r:200,time:4,shield:45},{dmg:32,shield:8}]
+];
+const MYTH_HOW='Kill the Hollow King with this class on Nightmare or Torment. Search 3 ruins, beat the final boss, then survive him.';
+for(const [c,name,desc,stats,id,sname,icon,type,tags,s,per] of MYTHS){
+  AB(c,id,sname,icon,type,tags,s,per,null,'Legendary skill of the '+name+'.',1);
+  const tree=HEROES[c][0].tree.map(n=>[...n]),cap=tree[tree.length-1];
+  cap[7]={grant:id,mods:[[id,'dmg*1.4']],text:`Gain ${sname}, 40% stronger`};
+  HEROES[c].push({name,color:'#ffb020',desc,stats:{...stats,f_secondWind:1},grant:id,tree,pool:[id],asc:{},myth:1});
+}
+const mythUnlocked=c=>!!(SAVE.sandbox||meta(c).myth);
 const setPrestige=(c,i)=>{if(HEROES[c])CLASSES[c].prestige=HEROES[c][i||0]};
 
 /* ---- gear: three slots, sets, and legendaries that only bosses drop ---- */

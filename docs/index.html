@@ -846,6 +846,26 @@ for(const [c,name,color,desc,stats,id,sname,icon,type,tags,s,per] of [...ALT,...
   (HEROES[c]=HEROES[c]||[main]).push({name,color,desc,stats,grant:id,tree,pool:[id],asc:{}});
   if(HEROES[c].length>1)CLASSES[c].prestige=main;
 }
+/* legendary heroes: fourth path, earned by killing the Hollow King on Nightmare or Torment */
+const MYTHS=[
+  ['warrior','Worldbreaker','The march breaks on you.',{dmg:.35,area:.3,hpPct:.35,armor:8},'m_warrior','Cataclysm','☄️','nova','Physical Fire Area',{dmg:420,cd:2.2,r:250,stun:.8,burn:80},{dmg:120,r:10}],
+  ['mage','Chronomancer','You stop the clock. They do not.',{dmg:.35,haste:.25,area:.2},'m_mage','Time Fracture','⏳','zone','Arcane Frost Area',{dmg:130,cd:2,r:165,time:5,chill:2.5},{dmg:38,r:7}],
+  ['warlock','Voidcaller','Something answers from the other side.',{dmg:.4,area:.25,leech:.03},'m_warlock','Abyssal Rift','🕳️','strike','Shadow Area',{dmg:140,cd:2.1,count:4,r:95,delay:.45},{dmg:42,count:.3}],
+  ['paladin','Seraph','Dawn walks beside you.',{dmg:.35,barrier:60,armor:8,regen:3},'m_paladin','Wings of Dawn','🪽','orbit','Holy Area',{dmg:300,cd:.3,count:8,r:110},{dmg:85,count:.3}],
+  ['hunter','Starfall Ranger','No arrow misses.',{dmg:.35,crit:.15,critDmg:.4,proj:2},'m_hunter','Heartseeker Volley','🌟','bolt','Physical Arcane Projectile',{dmg:105,cd:.9,speed:520,count:5,pierce:4,shape:'arrow'},{dmg:30,count:.35}],
+  ['rogue','Deathless Shade','Already dead. Still cutting.',{dmg:.35,crit:.15,speed:.2,leech:.03},'m_rogue','Thousand Cuts','🗡️','chain','Physical Shadow Bleed',{dmg:90,cd:.7,jumps:8,count:2},{dmg:28,jumps:.6}],
+  ['priest','Archon','Your word is the last one.',{dmg:.35,execute:.1,barrier:50,haste:.15},'m_priest','Judgment Ray','🔆','chain','Holy Fire',{dmg:125,cd:1,jumps:6,count:2},{dmg:38,jumps:.5}],
+  ['shaman','Tempest Ascendant','You are the storm.',{dmg:.35,haste:.2,speed:.15},'m_shaman','Worldstorm','🌩️','strike','Storm Nature',{dmg:105,cd:1.3,count:4,r:80,delay:.3},{dmg:32,count:.35}],
+  ['druid','Worldtree','The forest remembers, and it is angry.',{dmg:.3,hpPct:.4,regen:5,area:.25},'m_druid','Verdant Wrath','🌲','consecrate','Nature Holy Area Ward',{dmg:105,cd:3.5,r:200,time:4,shield:45},{dmg:32,shield:8}]
+];
+const MYTH_HOW='Kill the Hollow King with this class on Nightmare or Torment. Search 3 ruins, beat the final boss, then survive him.';
+for(const [c,name,desc,stats,id,sname,icon,type,tags,s,per] of MYTHS){
+  AB(c,id,sname,icon,type,tags,s,per,null,'Legendary skill of the '+name+'.',1);
+  const tree=HEROES[c][0].tree.map(n=>[...n]),cap=tree[tree.length-1];
+  cap[7]={grant:id,mods:[[id,'dmg*1.4']],text:`Gain ${sname}, 40% stronger`};
+  HEROES[c].push({name,color:'#ffb020',desc,stats:{...stats,f_secondWind:1},grant:id,tree,pool:[id],asc:{},myth:1});
+}
+const mythUnlocked=c=>!!(SAVE.sandbox||meta(c).myth);
 const setPrestige=(c,i)=>{if(HEROES[c])CLASSES[c].prestige=HEROES[c][i||0]};
 
 /* ---- gear: three slots, sets, and legendaries that only bosses drop ---- */
@@ -1650,7 +1670,7 @@ function render(){
   if(G.ally){const m=G.ally,set=SPR[ALLIES[m.id].sprite];shadow(m.x,m.y+14,13);circle(m.x,m.y+10,15,'#7dff8a',2,.6);put(set[(G.t*12|0)%set.length],m.x,m.y+12,.72,m.face)}
   FXA=1;
   { // the hero goes on top of the crowd and effects
-    if(P.hero){const c=CLASSES[P.cls].prestige.color;circle(P.x,P.y+6,28,c,2,.7)}
+    if(P.hero){const H=CLASSES[P.cls].prestige;circle(P.x,P.y+6,28,H.color,2,.7);if(H.myth){circle(P.x,P.y+6,36+Math.sin(G.t*4)*3,H.color,3,.8);circle(P.x,P.y+6,45,H.color,1,.4)}}
     shadow(P.x,P.y+14,18);cx.save();cx.translate(P.x,P.y+14);cx.scale(1,.4);circle(0,0,26,'#ffd76a',5,1);cx.restore();
     const set=SPR[P.form?FORMS[P.form].art:P.cls+(P.hero?'+':'')],sp=set[P.walk?(P.walk*1.6|0)%set.length:0],sc=P.form?FORMS[P.form].scale:1,y=P.y+14-Math.abs(Math.sin(P.walk*.8*Math.PI/2))*2;
     const lunge=Math.max(0,P.atk||0)/.18,lx=P.x+P.face*Math.sin(lunge*Math.PI)*7;
@@ -1733,7 +1753,7 @@ function hub(){
   <div class="box"><b style="color:${C.color}">${C.name}</b> ${C.blurb}<br><span class="dim">Starts with ${ABILITIES[C.start].name}.</span>
   <div class="cbar"><div style="width:${m.level>=MAX_CL?100:100*m.xp/clNeed(m.level)}%"></div></div>
   <small>Class level ${m.level} · ${m.level>=MAX_CL?'max':Math.floor(m.xp)+' / '+clNeed(m.level)+' XP'}${nextPerk(m.level)?`<br>Level ${nextPerk(m.level)[0]}: ${nextPerk(m.level)[1]}`:''}</small><br>
-  <b>Hero classes: ${HEROES[sel].map(H=>`<span style="color:${H.color}">${H.name}</span>`).join(', ')}</b> ${h?'Unlocked. Pick one at run level 12.':'Reach class level 8 and slay a boss to unlock.'}</div>
+  <b>Hero classes: ${HEROES[sel].filter(H=>!H.myth).map(H=>`<span style="color:${H.color}">${H.name}</span>`).join(', ')}</b> ${h?'Unlocked. Pick one at run level 12.':'Reach class level 8 and slay a boss to unlock.'}<br><b style="color:#ffb020">Legendary: ${HEROES[sel][3].name}</b> ${mythUnlocked(sel)?'Unlocked.':MYTH_HOW}</div>
   <div class="row pets">${[['','🚫','No pet'],...Object.entries(PETS).map(([k,v])=>[k,v.icon,v.name])].map(([k,i,n])=>`<button class="${(SAVE.pet||'')===k?'on':''}" data-a="pet" data-v="${k}">${i}<small>${n}${k?' '+petLevel(k):''}</small></button>`).join('')}</div>
   ${PETS[SAVE.pet]?`<p class="sub">${PETS[SAVE.pet].desc}. It levels up as you play.</p>`:''}
   ${extraHub()}
@@ -2081,7 +2101,7 @@ function onKill(e){
   if(e.affix==='Splitting'&&G.enemies.length<360)for(let i=0;i<3;i++){spawnEnemy(e.key);const m=G.enemies[G.enemies.length-1];m.x=e.x+rand(-30,30);m.y=e.y+rand(-30,30);m.hp=m.max=e.max/14;m.xp=2}
   if(G.quest){if(G.quest.type==='slay')G.quest.n++;if(G.quest.type==='elite'&&e.elite&&!e.hoarder)G.quest.n++}
   if(e.boss){
-    if(e.secret){SAVE.ach.hollow=1;persist();G.story.push(['The Hollow King',STORY.hollow[0]])}
+    if(e.secret){const m=meta(P.cls);if(!m.myth&&(G.diff==='nightmare'||curDiff().torment)){m.myth=1;G.banner={s:'LEGENDARY UNLOCKED: '+HEROES[P.cls][3].name,t:5}}SAVE.ach.hollow=1;persist();G.story.push(['The Hollow King',STORY.hollow[0]])}
     else{const i=curMap().bosses.findIndex(b=>b.name===e.name);if(i>=0)G.story.push([e.name+' has fallen',STORY[G.map][i]])}
     if(e.final&&G.endless)e.final=0;
   }
@@ -2360,10 +2380,10 @@ cardPool=function(){
 offerAscend=function(){
   screen='ascend';G.offeredAscend=G.level;const c=G.p.cls;
   show(`<h2>Ascension</h2><canvas class="portrait" width="160" height="208" data-spr="${c}+"></canvas><p class="sub">Choose a path. <b style="color:#ff8a7a">The march answers: foes grow much stronger.</b></p>
-  <div class="cards">${HEROES[c].map((H,i)=>`<button class="card" data-a="path" data-v="${i}" style="--c:${H.color}"><span class="ico">${ABILITIES[H.grant].icon}</span><span><b>${H.name}</b><span>${H.desc}</span><span>${describe(H.stats)}. Gain ${ABILITIES[H.grant].name}.</span></span></button>`).join('')}</div><button data-a="later">Not yet</button>`);
+  <div class="cards">${HEROES[c].map((H,i)=>H.myth&&!mythUnlocked(c)?`<div class="card" style="--c:${H.color};opacity:.6"><span class="ico">🔒</span><span><b>Legendary: ${H.name}</b><span>${MYTH_HOW}</span></span></div>`:`<button class="card" data-a="path" data-v="${i}" style="--c:${H.color}"><span class="ico">${ABILITIES[H.grant].icon}</span><span><b>${H.name}</b><span>${H.desc}</span><span>${describe(H.stats)}. Gain ${ABILITIES[H.grant].name}.</span></span></button>`).join('')}</div><button data-a="later">Not yet</button>`);
   openedAt=performance.now();
 };
-function choosePath(i){G.heroPath=i;setPrestige(G.p.cls,i);ascend()}
+function choosePath(i){if(HEROES[G.p.cls][i].myth&&!mythUnlocked(G.p.cls))return;G.heroPath=i;setPrestige(G.p.cls,i);ascend()}
 
 /* ---- gear: slots, comparing, crafting ---- */
 const inSlot=s=>Object.keys(G.gear).find(k=>GEAR[k].slot===s);

@@ -184,7 +184,7 @@ function render(){
   if(G.ally){const m=G.ally,set=SPR[ALLIES[m.id].sprite];shadow(m.x,m.y+14,13);circle(m.x,m.y+10,15,'#7dff8a',2,.6);put(set[(G.t*12|0)%set.length],m.x,m.y+12,.72,m.face)}
   FXA=1;
   { // the hero goes on top of the crowd and effects
-    if(P.hero){const c=CLASSES[P.cls].prestige.color;circle(P.x,P.y+6,28,c,2,.7)}
+    if(P.hero){const H=CLASSES[P.cls].prestige;circle(P.x,P.y+6,28,H.color,2,.7);if(H.myth){circle(P.x,P.y+6,36+Math.sin(G.t*4)*3,H.color,3,.8);circle(P.x,P.y+6,45,H.color,1,.4)}}
     shadow(P.x,P.y+14,18);cx.save();cx.translate(P.x,P.y+14);cx.scale(1,.4);circle(0,0,26,'#ffd76a',5,1);cx.restore();
     const set=SPR[P.form?FORMS[P.form].art:P.cls+(P.hero?'+':'')],sp=set[P.walk?(P.walk*1.6|0)%set.length:0],sc=P.form?FORMS[P.form].scale:1,y=P.y+14-Math.abs(Math.sin(P.walk*.8*Math.PI/2))*2;
     const lunge=Math.max(0,P.atk||0)/.18,lx=P.x+P.face*Math.sin(lunge*Math.PI)*7;

@@ -80,10 +80,10 @@ cardPool=function(){
 offerAscend=function(){
   screen='ascend';G.offeredAscend=G.level;const c=G.p.cls;
   show(`<h2>Ascension</h2><canvas class="portrait" width="160" height="208" data-spr="${c}+"></canvas><p class="sub">Choose a path. <b style="color:#ff8a7a">The march answers: foes grow much stronger.</b></p>
-  <div class="cards">${HEROES[c].map((H,i)=>`<button class="card" data-a="path" data-v="${i}" style="--c:${H.color}"><span class="ico">${ABILITIES[H.grant].icon}</span><span><b>${H.name}</b><span>${H.desc}</span><span>${describe(H.stats)}. Gain ${ABILITIES[H.grant].name}.</span></span></button>`).join('')}</div><button data-a="later">Not yet</button>`);
+  <div class="cards">${HEROES[c].map((H,i)=>H.myth&&!mythUnlocked(c)?`<div class="card" style="--c:${H.color};opacity:.6"><span class="ico">🔒</span><span><b>Legendary: ${H.name}</b><span>${MYTH_HOW}</span></span></div>`:`<button class="card" data-a="path" data-v="${i}" style="--c:${H.color}"><span class="ico">${ABILITIES[H.grant].icon}</span><span><b>${H.name}</b><span>${H.desc}</span><span>${describe(H.stats)}. Gain ${ABILITIES[H.grant].name}.</span></span></button>`).join('')}</div><button data-a="later">Not yet</button>`);
   openedAt=performance.now();
 };
-function choosePath(i){G.heroPath=i;setPrestige(G.p.cls,i);ascend()}
+function choosePath(i){if(HEROES[G.p.cls][i].myth&&!mythUnlocked(G.p.cls))return;G.heroPath=i;setPrestige(G.p.cls,i);ascend()}
 
 /* ---- gear: slots, comparing, crafting ---- */
 const inSlot=s=>Object.keys(G.gear).find(k=>GEAR[k].slot===s);
