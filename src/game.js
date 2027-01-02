@@ -206,7 +206,7 @@ function kill(e){
     G.gems.push({x:e.x,y:e.y,chest:1});dropGear(e.x+40,e.y);meta(G.p.cls).bossKills++;checkUnlock();if(e.final)G.won=true;else G.boon++;}
   else{
     if(G.gems.length>350){const g=G.gems[Math.random()*G.gems.length|0];if(!g.chest&&!g.food&&!g.gear&&!g.magnet)g.v+=e.xp}else G.gems.push({x:e.x,y:e.y,v:e.xp});
-    if(e.elite){G.gems.push({x:e.x+20,y:e.y,chest:1});if(Math.random()<.45)dropGear(e.x-24,e.y)}
+    if(e.elite){if(Math.random()<.3)G.gems.push({x:e.x+20,y:e.y,chest:1});else{G.gold+=30;heal(G.p.max*.08);text(e.x,e.y-34,'+30 gold','#ffd76a')}if(Math.random()<.45)dropGear(e.x-24,e.y)}
     if(e.hoarder){for(let i=0;i<25;i++)G.gems.push({x:e.x+rand(-80,80),y:e.y+rand(-80,80),v:3});if(G.event)G.event.t=0;snd('level')}
     if(Math.random()<.006)G.gems.push({x:e.x,y:e.y,food:1});
     if(Math.random()<(e.elite?.25:.0025))G.gems.push({x:e.x,y:e.y+14,magnet:1});
@@ -488,7 +488,7 @@ function update(dt,mx,my){
       else if(g.gear)takeGear(g.gear);
       else if(g.chest){G.chest=(G.chest||0)+1}
       else if(g.food){heal(P.max*.25);text(P.x,P.y-30,'+health','#7dff8a')}
-      else{snd('gem');G.xp+=g.v*(1+st('xp'))*(G.event&&G.event.type==='bloodmoon'?2:1);while(G.xp>=G.need){G.xp-=G.need;G.level++;G.pending++;snd('level');ring(P.x,P.y,90,'#ffe14a');G.need=Math.floor(5+G.level*3.5+G.level*G.level*(G.level<15?.3:.3+(G.level-15)*.012));}}
+      else{snd('gem');G.xp+=g.v*(1+st('xp'))*(G.event&&G.event.type==='bloodmoon'?2:1);while(G.xp>=G.need){G.xp-=G.need;G.level++;if(G.level<=6||G.level%2===0)G.pending++;else{add(G.boons,{dmg:.03,hpPct:.025});const was=G.p.max;recalc();G.p.hp+=Math.max(0,G.p.max-was);text(G.p.x,G.p.y-40,'Level '+G.level,'#ffe14a')}snd('level');ring(P.x,P.y,90,'#ffe14a');G.need=Math.floor(5+G.level*3.5+G.level*G.level*(G.level<15?.3:.3+(G.level-15)*.012));}}
     }
   }
   for(const t of G.texts){t.t-=dt;t.y-=30*dt}

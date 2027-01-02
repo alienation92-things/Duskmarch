@@ -8,7 +8,7 @@ const MAPS={
       {at:390,name:'The Bone Regent',hp:9000,r:48,spd:62,dmg:34,color:'#3fb0a8',style:'regent'},
       {at:600,name:'Sythra the Glass Widow',hp:26000,r:58,spd:66,dmg:42,color:'#5ab0e0',style:'widow',final:1}]}
 };
-const DIFFS={normal:{name:'Normal',hp:1,dmg:1,reward:1},hard:{name:'Hard',hp:2.5,dmg:1.7,reward:1.6},nightmare:{name:'Nightmare',hp:3.2,dmg:2,reward:2.2}};
+const DIFFS={normal:{name:'Normal',hp:1.12,dmg:1.15,reward:1},hard:{name:'Hard',hp:2.5,dmg:1.7,reward:1.6},nightmare:{name:'Nightmare',hp:3.2,dmg:2,reward:2.2}};
 const curDiff=()=>DIFFS[G&&G.diff]||DIFFS.normal;
 /* minutes past the first boss: monsters keep pace with a grown build */
 const ramp=()=>Math.max(0,G.t-180)/60;

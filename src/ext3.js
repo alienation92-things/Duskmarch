@@ -471,3 +471,27 @@ menu.addEventListener('click',ev=>{
     else if(a==='x3no'){G.bargainQ=0;G.offer=null;resume()}
   }
 });
+
+/* ---- pacing: fewer stops, and after level 6 every pick counts double ---- */
+const _drawCards3=drawCards;
+drawCards=function(){
+  const out=_drawCards3();if(G.level<=6)return out;
+  return out.map(c=>{
+    if(c.key==='heal')return c;
+    const once=c.do,id=c.key.slice(2),boost=()=>{
+      once();
+      if(c.key.startsWith('a:')){const a=G.abil[id];if(a&&a.rank<5)a.rank++}
+      else if(c.key.startsWith('r:')){const n=G.relics[id]||0;if(n<RELICS[id].max)G.relics[id]=n+1}
+      else if(c.key==='talent'||/^b\d$/.test(c.key))once();
+      else add(G.boons,{dmg:.05});
+    };
+    return {...c,desc:'×2 · '+c.desc,do:boost};
+  });
+};
+/* banners are for things that matter; the rest stay quiet */
+const MINOR=/^(An elite|Magnet|Quest (complete|failed)|A merchant|A cursed altar|Night falls|Dawn breaks|Clear skies|Rain:|Thunderstorm|Thick fog|Shrine of|The traveler repays|The duel|Duel won|(Common|Rare|Epic|Legendary) )/;
+const _update5=update;
+update=function(dt,mx,my){
+  _update5(dt,mx,my);
+  if(G.banner&&MINOR.test(G.banner.s))G.banner=G.keepB&&G.keepB.t>0?G.keepB:null;else G.keepB=G.banner;
+};
