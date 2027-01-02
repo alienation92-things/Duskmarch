@@ -149,7 +149,7 @@ function render(){
     shadow(e.x,e.y+e.r,e.r*1.1);
     if(e.elite)circle(e.x,e.y,e.r+5,e.affix==='Splitting'?'#8dff9a':e.affix==='Warding'?'#7fd8ff':e.affix==='Blinking'?'#d08bff':'#ffb020',3,.8);
     if(e.elite&&e.affix){cx.globalAlpha=.95;cx.fillStyle='#fff';cx.font='bold 10px sans-serif';cx.textAlign='center';cx.fillText(e.affix,e.x,e.y-e.r-14);cx.globalAlpha=1}
-    if(e.wind>0)circle(e.x,e.y,e.r+10+e.wind*30,'#ff3b3b',3,.9);
+    if(e.wind>0||e.dwind>0)circle(e.x,e.y,e.r+10+(e.wind||e.dwind)*30,'#ff3b3b',3,.9);
     const sp=SPR[e.boss?e.name:e.key][e.freeze>0?0:(G.t*(e.key==='bat'?26:14)+e.max|0)%SPR[e.boss?e.name:e.key].length],sc=e.boss?e.r/46:e.elite?1.55:1;
     const bob=e.freeze>0?0:Math.sin(G.t*9+e.max)*.05;
     put(sp,e.x,e.y+e.r,sc,P.x<e.x?-1:1,bob);

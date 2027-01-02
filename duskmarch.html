@@ -767,7 +767,7 @@ const PRESSURE={hp:2.4,dmg:1.65};
 const ASCENDED={hp:1.8,dmg:1.35};
 const pressure=k=>(1+(PRESSURE[k]-1)*Math.min(1,(G?G.t:0)/300))*(G&&G.heroAt!==undefined?1+(ASCENDED[k]-1)*Math.min(1,(G.t-G.heroAt)/60):1);
 /* extra [damage, toughness] that applies only after ascending, on top of BAL */
-const HERO_BAL={warrior:[0.874,0.52],mage:[1.176,1.12],warlock:[1.456,1.42],paladin:[1.254,0.888],hunter:[1.104,1.45],rogue:[1.288,1.092],priest:[1.366,1.204],shaman:[0.986,0.88],druid:[1.43,1.36]};
+const HERO_BAL={warrior:[0.874,0.52],mage:[1.176,1.12],warlock:[1.456,1.42],paladin:[1.254,0.888],hunter:[1.104,1.45],rogue:[1.288,1.092],priest:[1.366,1.204],shaman:[0.986,0.88],druid:[1.21,1.15]};
 const heroBal=i=>G&&G.p.hero?HERO_BAL[G.p.cls][i]:1;
 
 /* ===== New enemies, the Frozen Marsh and the secret boss ===== */
@@ -1643,7 +1643,7 @@ function render(){
     shadow(e.x,e.y+e.r,e.r*1.1);
     if(e.elite)circle(e.x,e.y,e.r+5,e.affix==='Splitting'?'#8dff9a':e.affix==='Warding'?'#7fd8ff':e.affix==='Blinking'?'#d08bff':'#ffb020',3,.8);
     if(e.elite&&e.affix){cx.globalAlpha=.95;cx.fillStyle='#fff';cx.font='bold 10px sans-serif';cx.textAlign='center';cx.fillText(e.affix,e.x,e.y-e.r-14);cx.globalAlpha=1}
-    if(e.wind>0)circle(e.x,e.y,e.r+10+e.wind*30,'#ff3b3b',3,.9);
+    if(e.wind>0||e.dwind>0)circle(e.x,e.y,e.r+10+(e.wind||e.dwind)*30,'#ff3b3b',3,.9);
     const sp=SPR[e.boss?e.name:e.key][e.freeze>0?0:(G.t*(e.key==='bat'?26:14)+e.max|0)%SPR[e.boss?e.name:e.key].length],sc=e.boss?e.r/46:e.elite?1.55:1;
     const bob=e.freeze>0?0:Math.sin(G.t*9+e.max)*.05;
     put(sp,e.x,e.y+e.r,sc,P.x<e.x?-1:1,bob);
@@ -3112,16 +3112,20 @@ function startDuel(v){
   }
   spawnEnemy('knight',true);const e=G.enemies[G.enemies.length-1];
   if(e.affix==='Blinking'||e.affix==='Swift'){if(e.affix==='Swift')e.spd/=1.5;e.affix='Shielded';e.shield=e.hp*.5}
-  Object.assign(e,{duel:1,x:P.x,y,wind:DUEL_WIND,wx:P.x,wy:y});
+  Object.assign(e,{duel:1,x:P.x,y,dwind:DUEL_WIND,dx0:P.x,dy0:y});
   ring(P.x,P.y,DUEL_ARENA,'#c0485a');ring(e.x,e.y,90,'#c0485a');
 }
 const _update6=update;
 update=function(dt,mx,my){
   _update6(dt,mx,my);
-  if(G)for(const e of G.enemies)if(e.wind>0){e.wind-=dt;e.x=e.wx;e.y=e.wy}
+  if(G)for(const e of G.enemies){
+    if(e.dwind>0){e.dwind-=dt;e.x=e.dx0;e.y=e.dy0}
+    // an enemy without a real position would be invisible and still able to hit: remove it
+    if(!Number.isFinite(e.x+e.y))e.dead=true;
+  }
 };
 const _hurt6=hurt;
-hurt=function(d,src){if(src&&src.wind>0)return;return _hurt6.apply(this,arguments)};
+hurt=function(d,src){if(src&&(src.dwind>0||!Number.isFinite(src.x+src.y)))return;return _hurt6.apply(this,arguments)};
 
 /* ---- damage clarity: every hit says what and where; shots stay lit ---- */
 const _hurt7=hurt;

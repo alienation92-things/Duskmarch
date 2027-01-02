@@ -494,16 +494,20 @@ function startDuel(v){
   }
   spawnEnemy('knight',true);const e=G.enemies[G.enemies.length-1];
   if(e.affix==='Blinking'||e.affix==='Swift'){if(e.affix==='Swift')e.spd/=1.5;e.affix='Shielded';e.shield=e.hp*.5}
-  Object.assign(e,{duel:1,x:P.x,y,wind:DUEL_WIND,wx:P.x,wy:y});
+  Object.assign(e,{duel:1,x:P.x,y,dwind:DUEL_WIND,dx0:P.x,dy0:y});
   ring(P.x,P.y,DUEL_ARENA,'#c0485a');ring(e.x,e.y,90,'#c0485a');
 }
 const _update6=update;
 update=function(dt,mx,my){
   _update6(dt,mx,my);
-  if(G)for(const e of G.enemies)if(e.wind>0){e.wind-=dt;e.x=e.wx;e.y=e.wy}
+  if(G)for(const e of G.enemies){
+    if(e.dwind>0){e.dwind-=dt;e.x=e.dx0;e.y=e.dy0}
+    // an enemy without a real position would be invisible and still able to hit: remove it
+    if(!Number.isFinite(e.x+e.y))e.dead=true;
+  }
 };
 const _hurt6=hurt;
-hurt=function(d,src){if(src&&src.wind>0)return;return _hurt6.apply(this,arguments)};
+hurt=function(d,src){if(src&&(src.dwind>0||!Number.isFinite(src.x+src.y)))return;return _hurt6.apply(this,arguments)};
 
 /* ---- damage clarity: every hit says what and where; shots stay lit ---- */
 const _hurt7=hurt;
