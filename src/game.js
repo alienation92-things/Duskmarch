@@ -448,13 +448,13 @@ function update(dt,mx,my){
       if(s.pierce--<=0){s.life=0;break}
     }
   }
-  for(const s of G.foe){s.t-=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;if(Math.hypot(s.x-P.x,s.y-P.y)<P.r+5){hurt(s.dmg,null,s.from);s.t=0}}
+  for(const s of G.foe){s.t-=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;if(Math.hypot(s.x-P.x,s.y-P.y)<P.r+5){G.hitFrom={x:s.x-s.vx,y:s.y-s.vy};hurt(s.dmg,null,s.from);s.t=0}}
   for(const z of G.zones){
     G.cur=z.src;z.t-=dt;
     if(z.follow){z.x=P.x;z.y=P.y}
     if(z.strike||z.hostile){
       if(z.t<=0){ring(z.x,z.y,z.r,z.c);G.fx.push({type:'flash',x:z.x,y:z.y,r:z.r,c:z.c,t:.2,max:.2});
-        if(z.hostile){if(Math.hypot(P.x-z.x,P.y-z.y)<z.r+P.r*.5)hurt(z.dmg,null,z.from||'a blast from above')}
+        if(z.hostile){if(Math.hypot(P.x-z.x,P.y-z.y)<z.r+P.r*.5)G.hitFrom={x:z.x,y:z.y},hurt(z.dmg,null,z.from||'a blast from above')}
         else for(const e of near(z.x,z.y,z.r))hit(e,z.dmg,z.tags,z.status)}
     }else if(z.trap){
       if((z.arm-=dt)<=0&&near(z.x,z.y,24,1).length){z.t=0;ring(z.x,z.y,z.r,z.c);G.fx.push({type:'flash',x:z.x,y:z.y,r:z.r,c:z.c,t:.2,max:.2});for(const e of near(z.x,z.y,z.r))hit(e,z.dmg,z.tags,z.status)}

@@ -7,7 +7,7 @@ const _newRun3=newRun;
 newRun=function(cls){
   _newRun3(cls);
   const m=SAVE.mode==='rush'||SAVE.mode==='tower'?SAVE.mode:null;
-  Object.assign(G,{mode3:m,wx:'clear',wxT:45,night:0,dayT:80,props:[],propT:8,visit:null,visitT:55,bolts:[],say:null,sayCd:0,lowSaid:0,streak:0,
+  Object.assign(G,{mode3:m,night:0,dayT:80,props:[],propT:8,visit:null,visitT:55,say:null,sayCd:0,lowSaid:0,streak:0,
     tagDmg:{},nemDone:0,bargainQ:0,bargainT:70,runes:{},runeQ:[],pcd:0,pz:[],spirits:[],charges:3,chargeT:0,traps:[],rew:[],rewT:0,rewound:0,powers:0,
     floor:0,floorT:0,rule:null,rushT:3,rushI:0});
   if(m==='rush'){G.pending+=8;G.visitT=1e9}
@@ -27,8 +27,7 @@ const LINES={
 const TAUNTS=['Kneel.','Your march ends here.','I have eaten heroes.','The dusk is mine.','Run, little light.','You are late to die.'];
 function say(s,force){if(!G||!G.say&&G.sayCd>G.t&&!force)return;G.say={s,t:2.4};G.sayCd=G.t+9}
 
-/* ---- weather, night, breakables, visitors ---- */
-const WEATHER={clear:['Clear skies',null],rain:['Rain: fire sputters, frost and storm bite',1],storm:['Thunderstorm: lightning strikes friend and foe',1],fog:['Thick fog',1]};
+/* ---- night, breakables, visitors ---- */
 const PROPS={barrel:['#ff8a3a','🛢️'],ice:['#9fe4ff','🧊'],fire:['#ffb020','🔥']};
 const VISITORS={
   goblin:'A treasure goblin! Catch it',
@@ -38,19 +37,11 @@ const VISITORS={
 function explode(x,y){
   ring(x,y,120,'#ff8a3a');G.shake=.5;snd('boss');
   G.cur='world';for(const e of near(x,y,120))hit(e,dealt(3)+G.t*.5,['Fire','Area'],{knock:80});G.cur=null;
-  if(Math.hypot(G.p.x-x,G.p.y-y)<75)hurt(18+G.t/20,null,'an exploding barrel');
+  if(Math.hypot(G.p.x-x,G.p.y-y)<75)G.hitFrom={x,y},hurt(18+G.t/20,null,'an exploding barrel');
 }
 function world(dt){
   const P=G.p;
   if((G.dayT-=dt)<=0){G.night=!G.night;G.dayT=G.night?45:80;G.banner={s:G.night?'Night falls. Foes are faster and worth more':'Dawn breaks',t:2.5};if(G.night)say(pick(LINES.night))}
-  if((G.wxT-=dt)<=0){const k=G.wx==='clear'?pick(['rain','storm','fog']):'clear';G.wx=k;G.wxT=k==='clear'?60:35;G.banner={s:WEATHER[k][0],t:2.5}}
-  if(G.wx==='storm'&&Math.random()<dt*1.1)G.bolts.push({x:P.x+rand(-260,260),y:P.y+rand(-320,320),t:1.1});
-  for(const b of G.bolts)if((b.t-=dt)<=0){
-    G.fx.push({type:'bolt',pts:[[b.x,b.y-320],[b.x+rand(-20,20),b.y-150],[b.x,b.y]],c:'#fff06a',t:.25,max:.25});ring(b.x,b.y,60,'#fff06a');
-    G.cur='world';for(const e of near(b.x,b.y,60))hit(e,dealt(2),['Storm']);G.cur=null;
-    if(Math.hypot(P.x-b.x,P.y-b.y)<50)hurt(14+G.t/25,null,'lightning');
-  }
-  G.bolts=G.bolts.filter(b=>b.t>0);
   if((G.propT-=dt)<=0){G.propT=13;if(G.props.length<5){const a=rand(0,TAU),d=rand(150,320);G.props.push({type:pick(Object.keys(PROPS)),x:P.x+Math.cos(a)*d,y:P.y+Math.sin(a)*d,lit:0,t:0})}}
   for(const o of G.props){
     const d=Math.hypot(P.x-o.x,P.y-o.y);
@@ -114,7 +105,6 @@ hit=function(e,base,tags,o){
   if(e.dead)return;
   o=o||{};const src=G.cur,dot=o.dot;
   if(e.ward&&tags[0]===e.ward)base*=.65;
-  if(G.wx==='rain'){if(tags.includes('Fire'))base*=.85;if(tags.includes('Frost')||tags.includes('Storm'))base*=1.15}
   const before=e.hp;
   _hit3(e,base,tags,o);
   if(!dot)G.tagDmg[tags[0]]=(G.tagDmg[tags[0]]||0)+Math.max(0,before-Math.max(0,e.hp));
@@ -365,7 +355,6 @@ render=function(){
   cx.save();cx.setTransform(DPR,0,0,DPR,0,0);cx.scale(ZOOM,ZOOM);cx.translate(W/2/ZOOM-P.x,H/2/ZOOM-P.y);cx.globalAlpha=1;
   for(const o of G.props){const [c,i]=PROPS[o.type];shadow(o.x,o.y+9,13);glow(o.x,o.y,o.lit?60:26,c,o.lit?.8:.4);emoji(i,o.x,o.y+8,26);
     if(o.lit&&o.type==='fire')circle(o.x,o.y,90,c,2,.6);if(o.lit&&o.type==='barrel')circle(o.x,o.y,120*(1-o.t/1.1),c,3,.9)}
-  for(const b of G.bolts){circle(b.x,b.y,50,'#fff06a',2,.8);disc(b.x,b.y,50*(1-b.t/1.1),'#fff06a',.25)}
   for(const z of G.pz)if(z.once){circle(z.x,z.y,z.r,z.c,2,.6)}else{disc(z.x,z.y,z.r,z.c,.1);circle(z.x,z.y,z.r,z.c,3,.7)}
   for(const s of G.spirits){glow(s.x,s.y,22,s.c,.8);disc(s.x,s.y,6,s.c,.95);disc(s.x,s.y,2.5,'#fff')}
   for(const t of G.traps){circle(t.x,t.y,12,'#ff8a3a',3,.9);emoji('🪤',t.x,t.y+6,18)}
@@ -377,10 +366,8 @@ render=function(){
   cx.save();cx.setTransform(DPR,0,0,DPR,0,0);const w=W,h=H;
   const dim=(inner,col)=>{const g=cx.createRadialGradient(w/2,h/2,inner,w/2,h/2,inner*2.6);g.addColorStop(0,'#0000');g.addColorStop(1,col);cx.fillStyle=g;cx.fillRect(0,0,w,h)};
   const base=Math.min(w,h)*.3;
-  if(G.night){cx.fillStyle='#0a1240';cx.globalAlpha=.28;cx.fillRect(0,0,w,h);cx.globalAlpha=1;dim(base,'#02020ac0')}
-  if(G.wx==='fog')dim(base*.7,'#b8c0c8d0');
+  if(G.night){cx.fillStyle='#0a1240';cx.globalAlpha=.18;cx.fillRect(0,0,w,h);cx.globalAlpha=1}
   if(G.rule==='dark')dim(base*.55,'#000000f0');
-  if(G.wx==='rain'||G.wx==='storm'){cx.strokeStyle='#a8c8ff';cx.globalAlpha=.4;cx.lineWidth=1;cx.beginPath();for(let i=0;i<70;i++){const x=(i*97+G.t*90)%(w+40)-20,y=(i*53+G.t*620)%(h+40)-20;cx.moveTo(x,y);cx.lineTo(x-4,y+14)}cx.stroke()}
   cx.restore();
 };
 
@@ -489,7 +476,7 @@ drawCards=function(){
   });
 };
 /* banners are for things that matter; the rest stay quiet */
-const MINOR=/^(An elite|Magnet|Quest (complete|failed)|A merchant|A cursed altar|Night falls|Dawn breaks|Clear skies|Rain:|Thunderstorm|Thick fog|Shrine of|The traveler repays|The duel|Duel won|(Common|Rare|Epic|Legendary) )/;
+const MINOR=/^(An elite|Magnet|Quest (complete|failed)|A merchant|A cursed altar|Night falls|Dawn breaks|Shrine of|The traveler repays|The duel|Duel won|(Common|Rare|Epic|Legendary) )/;
 const _update5=update;
 update=function(dt,mx,my){
   _update5(dt,mx,my);
@@ -517,3 +504,50 @@ update=function(dt,mx,my){
 };
 const _hurt6=hurt;
 hurt=function(d,src){if(src&&src.wind>0)return;return _hurt6.apply(this,arguments)};
+
+/* ---- damage clarity: every hit says what and where; shots stay lit ---- */
+const _hurt7=hurt;
+hurt=function(d,src,by){
+  const P=G.p,before=P.hp,from=src?{x:src.x,y:src.y,e:src}:G.hitFrom;G.hitFrom=null;
+  _hurt7.apply(this,arguments);
+  const lost=before-P.hp;if(lost<=0)return;
+  const n=G.lastHit||'something',h=G.hits=G.hits||[],last=h[h.length-1];
+  h.push({n,d:lost,t:G.t,frac:lost/P.max,x:from?from.x:null,y:from?from.y:null,sum:lost+(last&&last.n===n&&G.t-last.t<2.5?last.sum:0)});
+  if(h.length>6)h.shift();
+};
+const _render7=render;
+render=function(){
+  _render7.apply(this,arguments);
+  if(!G||!G.p)return;
+  const P=G.p,sx=x=>(x-P.x)*ZOOM+W/2,sy=y=>(y-P.y)*ZOOM+H/2;
+  cx.save();cx.setTransform(DPR,0,0,DPR,0,0);
+  /* enemy attacks, drawn above darkness and effects */
+  for(const z of G.zones)if(z.hostile&&z.t>0){circle(sx(z.x),sy(z.y),z.r*ZOOM,'#ff2d2d',3,.95)}
+  for(const s of G.foe){
+    const x=sx(s.x),y=sy(s.y);
+    if(x>=0&&x<=W&&y>=0&&y<=H){const v=Math.hypot(s.vx,s.vy)||1;cx.strokeStyle='#ff5a7a';cx.globalAlpha=.7;cx.lineWidth=4;cx.beginPath();cx.moveTo(x-s.vx/v*18,y-s.vy/v*18);cx.lineTo(x,y);cx.stroke();cx.globalAlpha=1;disc(x,y,8*ZOOM,'#000');disc(x,y,6*ZOOM,'#ff2d55');disc(x,y,2.5*ZOOM,'#fff')}
+    else if((s.x-P.x)*s.vx+(s.y-P.y)*s.vy<0){const ex=clamp(x,12,W-12),ey=clamp(y,12,H-12);disc(ex,ey,7,'#ff2d55');circle(ex,ey,10,'#fff',2,.9)}
+  }
+  const h=G.hits&&G.hits[G.hits.length-1],age=h?G.t-h.t:9;
+  if(h&&age>=0&&age<2.5){
+    const hx=W/2,hy=H/2;
+    if(age<.45){cx.strokeStyle='#ff1f1f';cx.globalAlpha=(1-age/.45)*Math.min(.9,.35+h.frac*4);cx.lineWidth=22;cx.strokeRect(0,0,W,H)}
+    if(h.x!=null&&age<1.2){
+      const a=Math.atan2(h.y-P.y,h.x-P.x),r=46*ZOOM;
+      cx.globalAlpha=1-age/1.2;cx.strokeStyle='#ff2d2d';cx.lineWidth=7;cx.beginPath();cx.arc(hx,hy,r,a-.45,a+.45);cx.stroke();
+      cx.lineWidth=2;cx.setLineDash([6,6]);cx.beginPath();cx.moveTo(hx+Math.cos(a)*r,hy+Math.sin(a)*r);cx.lineTo(clamp(sx(h.x),8,W-8),clamp(sy(h.y),8,H-8));cx.stroke();cx.setLineDash([]);
+    }
+    const txt='Hit by '+h.n+'  -'+Math.max(1,Math.round(h.sum));
+    cx.globalAlpha=age<2?1:(2.5-age)*2;cx.font='bold 15px sans-serif';cx.textAlign='center';cx.textBaseline='middle';
+    const tw=cx.measureText(txt).width+22,ty=hy+70*ZOOM;
+    cx.fillStyle='#2a0508e6';cx.fillRect(hx-tw/2,ty-14,tw,28);cx.strokeStyle='#ff4a4a';cx.lineWidth=2;cx.strokeRect(hx-tw/2,ty-14,tw,28);
+    cx.fillStyle='#fff';cx.fillText(txt,hx,ty);
+  }
+  cx.restore();
+};
+const _runSummary7=runSummary;
+runSummary=function(){
+  const h=G.hits||[];
+  const box=!G.won&&G.p.hp<=0&&h.length?`<div class="box"><b>What hit you last</b><br>${h.slice(-5).reverse().map(x=>`${x.n}: <b>-${Math.max(1,Math.round(x.d))}</b> <span class="dim">${(G.t-x.t)<.5?'final blow':Math.round(G.t-x.t)+'s before'}</span>`).join('<br>')}</div>`:'';
+  return box+_runSummary7.apply(this,arguments);
+};
