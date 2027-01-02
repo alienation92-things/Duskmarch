@@ -81,6 +81,10 @@ button[data-a=diff]{flex:1;font-size:13px}button[data-a=diff] small{display:bloc
 .skin{width:66px;height:84px;flex:none;image-rendering:pixelated}.skin.locked{filter:brightness(.25)}
 .skins{display:flex;justify-content:space-around;gap:4px;margin-bottom:6px}.skins>div{display:flex;flex-direction:column;align-items:center;min-width:0;flex:1;text-align:center}.skins .skin{max-width:100%;height:auto}
 #power{position:absolute;right:14px;bottom:calc(176px + env(safe-area-inset-bottom));width:66px;height:66px;margin:0;padding:2px;border-radius:50%;font-size:24px;line-height:1;background:#241a10ee;border:2px solid #ffd76a;color:#fff;pointer-events:auto;touch-action:none;z-index:3}#power[hidden]{display:none}#power small{display:block;font-size:8px;line-height:1.1}#power.wait{opacity:.4}#power.left{left:14px;right:auto}#hud.shifter #power{bottom:calc(236px + env(safe-area-inset-bottom))}
+
+#forms.hint button{animation:formpulse 1.1s ease-in-out infinite}
+#forms.hint::before{content:'Tap a form to shape shift';position:absolute;bottom:64px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#102014ee;border:2px solid #b6e03c;border-radius:10px;padding:4px 10px;font:bold 13px sans-serif;color:#fff}
+@keyframes formpulse{50%{box-shadow:0 0 14px #b6e03c;border-color:#b6e03c}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0d0914"><meta name="apple-mobile-web-app-capable" content="yes"></head>
 <body>
@@ -763,7 +767,7 @@ const PRESSURE={hp:2.4,dmg:1.65};
 const ASCENDED={hp:1.8,dmg:1.35};
 const pressure=k=>(1+(PRESSURE[k]-1)*Math.min(1,(G?G.t:0)/300))*(G&&G.heroAt!==undefined?1+(ASCENDED[k]-1)*Math.min(1,(G.t-G.heroAt)/60):1);
 /* extra [damage, toughness] that applies only after ascending, on top of BAL */
-const HERO_BAL={warrior:[0.874,0.52],mage:[1.176,1.12],warlock:[1.456,1.42],paladin:[1.254,0.888],hunter:[1.104,1.45],rogue:[1.288,1.092],priest:[1.366,1.204],shaman:[0.986,0.88],druid:[1.21,1.15]};
+const HERO_BAL={warrior:[0.874,0.52],mage:[1.176,1.12],warlock:[1.456,1.42],paladin:[1.254,0.888],hunter:[1.104,1.45],rogue:[1.288,1.092],priest:[1.366,1.204],shaman:[0.986,0.88],druid:[1.43,1.36]};
 const heroBal=i=>G&&G.p.hero?HERO_BAL[G.p.cls][i]:1;
 
 /* ===== New enemies, the Frozen Marsh and the secret boss ===== */
@@ -1154,7 +1158,7 @@ function cast(id,o){
   if(o.shield&&A.type!=='shield')G.barrier=Math.max(G.barrier,o.shield);
   switch(o.type){
     case 'arc':{const e=nearest(P.x,P.y,o.r+60)[0];if(!e)return false;const a=Math.atan2(e.y-P.y,e.x-P.x);
-      const swing=(off)=>{G.fx.push({type:'slash',x:P.x,y:P.y,a:a+off,arc:o.arc,r:o.r,c:o.color,t:.18,max:.18});
+      const swing=(off)=>{G.fx.push({type:'slash',claw:id==='formCat',x:P.x,y:P.y,a:a+off,arc:o.arc,r:o.r,c:o.color,t:.18,max:.18});
         for(const v of near(P.x,P.y,o.r)){let d=Math.atan2(v.y-P.y,v.x-P.x)-a-off;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)<=o.arc/2)hit(v,o.dmg,tg,{...status,knock:10});if(o.lifesteal)heal(.4)}};
       swing(0);if(P.hero&&id==='cleave')swing(Math.PI);return true}
     case 'shield':G.barrier=Math.max(G.barrier,o.shield*(1+st('healing')));ring(P.x,P.y,46,o.color);return true;
@@ -1661,6 +1665,7 @@ function render(){
   FXA=.55;
   for(const f of G.fx){
     const k=f.max?f.t/f.max:1;
+    if(drawFx(f,k,P))continue;
     if(f.type==='puff')disc(f.x,f.y,f.r*(1.2-k),f.c,k*.7),circle(f.x,f.y,f.r*(1.6-k),'#fff',2,k);
     else if(f.type==='ring')glow(f.x,f.y,f.r*1.1,f.c,k*.35),circle(f.x,f.y,f.r*(1-k*.6),f.c,2+5*k,k);
     else if(f.type==='flash'){disc(f.x,f.y,f.r,f.c,k*.35);glow(f.x,f.y,f.r*1.7,f.c,k)}
@@ -3163,6 +3168,98 @@ runSummary=function(){
   const h=G.hits||[];
   const box=!G.won&&G.p.hp<=0&&h.length?`<div class="box"><b>What hit you last</b><br>${h.slice(-5).reverse().map(x=>`${x.n}: <b>-${Math.max(1,Math.round(x.d))}</b> <span class="dim">${(G.t-x.t)<.5?'final blow':Math.round(G.t-x.t)+'s before'}</span>`).join('<br>')}</div>`:'';
   return box+_runSummary7.apply(this,arguments);
+};
+
+/* ===== skill effects: glowing, layered versions of slashes, blasts, bolts and shots ===== */
+const fxRnd=(s,i)=>{const v=Math.sin(s*12.9898+i*78.233)*43758.5453;return v-Math.floor(v)};
+function fxSpikes(x,y,r0,r1,n,seed,col,w,a){
+  cx.strokeStyle=col;cx.lineWidth=w;cx.lineCap='round';cx.globalAlpha=a;cx.beginPath();
+  for(let i=0;i<n;i++){const q=i*TAU/n+fxRnd(seed,i)*.8,l=.55+fxRnd(seed,i+40)*.7;
+    cx.moveTo(x+Math.cos(q)*r0,y+Math.sin(q)*r0);cx.lineTo(x+Math.cos(q)*(r0+(r1-r0)*l),y+Math.sin(q)*(r0+(r1-r0)*l))}
+  cx.stroke();
+}
+function fxCrescent(f,k){
+  const p=1-k,sweep=Math.min(1,p*2.2),a0=f.a-f.arc/2,a1=a0+f.arc*sweep,fade=Math.min(1,k*1.8);
+  if(f.claw){
+    for(let i=0;i<3;i++){const r=f.r*(.55+i*.2);cx.globalAlpha=fade;cx.lineCap='round';
+      cx.strokeStyle=f.c;cx.lineWidth=7;cx.beginPath();cx.arc(f.x,f.y,r,a0+i*.12,a1+i*.12);cx.stroke();
+      cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();cx.arc(f.x,f.y,r,a0+i*.12,a1+i*.12);cx.stroke()}
+    return}
+  const g=cx.createRadialGradient(f.x,f.y,f.r*.35,f.x,f.y,f.r);
+  g.addColorStop(0,'#0000');g.addColorStop(.6,f.c);g.addColorStop(1,'#ffffff');
+  cx.globalAlpha=fade*.85;cx.fillStyle=g;cx.beginPath();cx.arc(f.x,f.y,f.r,a0,a1);cx.arc(f.x,f.y,f.r*.45,a1,a0,true);cx.fill();
+  cx.globalAlpha=fade;cx.strokeStyle='#fff';cx.lineWidth=3;cx.beginPath();cx.arc(f.x,f.y,f.r,a0,a1);cx.stroke();
+  for(let i=0;i<5;i++){const q=a1-fxRnd(f.a,i)*.5,r=f.r*(.75+fxRnd(f.a,i+9)*.4+p*.25);cx.globalAlpha=fade;cx.fillStyle=i%2?'#fff':f.c;cx.fillRect(f.x+Math.cos(q)*r-2,f.y+Math.sin(q)*r-2,4,4)}
+}
+function fxRing(f,k){
+  const p=1-k,r=f.r*(.3+.7*(1-k*k)),g=cx.createRadialGradient(f.x,f.y,r*.4,f.x,f.y,r);
+  g.addColorStop(0,'#0000');g.addColorStop(1,f.c);
+  cx.globalAlpha=k*.55;cx.fillStyle=g;cx.beginPath();cx.arc(f.x,f.y,r,0,TAU);cx.fill();
+  circle(f.x,f.y,r,f.c,3+9*k,k);circle(f.x,f.y,r,'#fff',1+2*k,k);
+  if(f.r>=60){circle(f.x,f.y,r*.68,f.c,2,k*.7);fxSpikes(f.x,f.y,r*.75,r*1.12,14,f.r+f.x%7,f.c,3,k)}
+}
+function fxFlash(f,k){
+  const p=1-k,g=cx.createRadialGradient(f.x,f.y,0,f.x,f.y,f.r*(1+p*.4));
+  g.addColorStop(0,'#ffffff');g.addColorStop(.35,f.c);g.addColorStop(1,'#0000');
+  cx.globalAlpha=k*.8;cx.fillStyle=g;cx.beginPath();cx.arc(f.x,f.y,f.r*(1+p*.4),0,TAU);cx.fill();
+  fxSpikes(f.x,f.y,f.r*(.3+p*.7),f.r*(.8+p),11,f.x+f.y,'#fff',2.5,k);
+  circle(f.x,f.y,f.r*(.5+p*.7),f.c,4*k+1,k);
+}
+function fxBolt(f,k){
+  cx.lineCap='round';cx.lineJoin='round';
+  for(let i=1;i<f.pts.length;i++){
+    const [ax,ay]=f.pts[i-1],[bx,by]=f.pts[i],path=[[ax,ay]],n=4;
+    for(let j=1;j<n;j++)path.push([ax+(bx-ax)*j/n+rand(-13,13),ay+(by-ay)*j/n+rand(-13,13)]);path.push([bx,by]);
+    for(const [col,w,a] of[[f.c,11,.28],[f.c,5,.9],['#fff',2,1]]){cx.strokeStyle=col;cx.lineWidth=w;cx.globalAlpha=a*Math.min(1,k*2);cx.beginPath();path.forEach(([x,y],j)=>j?cx.lineTo(x,y):cx.moveTo(x,y));cx.stroke()}
+    const m=path[2];cx.lineWidth=1.5;cx.strokeStyle=f.c;cx.beginPath();cx.moveTo(m[0],m[1]);cx.lineTo(m[0]+rand(-28,28),m[1]+rand(-28,28));cx.stroke();
+    glow(bx,by,26,f.c,k);
+  }
+}
+function fxBeam(f,k,P){
+  const x0=P.x,y0=P.y-10,mx=(x0+f.e.x)/2+Math.sin(G.t*14)*18,my=(y0+f.e.y)/2-18;
+  for(const [col,w,a] of[[f.c,9,.3],[f.c,4,.9],['#fff',1.5,.9]]){cx.strokeStyle=col;cx.lineWidth=w;cx.globalAlpha=a*Math.min(1,k*2);cx.beginPath();cx.moveTo(x0,y0);cx.quadraticCurveTo(mx,my,f.e.x,f.e.y);cx.stroke()}
+  for(let i=0;i<3;i++){const t=1-((G.t*2.4+i/3)%1),u=1-t;glow(u*u*x0+2*u*t*mx+t*t*f.e.x,u*u*y0+2*u*t*my+t*t*f.e.y,11,f.c,1)}
+}
+/* returns true when it drew the effect */
+function drawFx(f,k,P){
+  if(!(f.type in FX_DRAW))return false;
+  cx.save();if(f.type!=='slash')cx.globalCompositeOperation='lighter';FX_DRAW[f.type](f,k,P);cx.restore();return true;
+}
+const FX_DRAW={slash:fxCrescent,ring:fxRing,flash:fxFlash,bolt:fxBolt,beam:fxBeam};
+/* projectiles leave a tail */
+const _drawShot=drawShot;
+drawShot=function(s){
+  const v=Math.hypot(s.vx,s.vy)||1,ux=s.vx/v,uy=s.vy/v,len=Math.min(44,v*.11)*Math.min(1,(s.age||0)*8);
+  if(len>4){cx.save();cx.globalCompositeOperation='lighter';cx.lineCap='round';
+    for(const [w,a,l] of[[11,.18,1],[6,.35,.72],[2.5,.7,.5]]){cx.strokeStyle=s.c;cx.lineWidth=w;cx.globalAlpha=a*FXA;cx.beginPath();cx.moveTo(s.x-ux*len*l,s.y-uy*len*l);cx.lineTo(s.x,s.y);cx.stroke()}
+    cx.restore()}
+  _drawShot(s);
+};
+/* damaging hits spark in the element's colour */
+const _hit8=hit;
+let fxBudget=0,fxAt=0;
+hit=function(e,d,tags,o){
+  const r=_hit8.apply(this,arguments);
+  if(G.t!==fxAt){fxAt=G.t;fxBudget=5}
+  if(fxBudget>0&&!(o&&o.dot)&&G.fx.length<110&&e&&Math.random()<.45){
+    fxBudget--;const c=(tags&&TAG_COLORS[tags[0]])||'#fff';
+    for(let i=0;i<3;i++)G.fx.push({type:'bit',x:e.x,y:e.y-6,vx:rand(-130,130),vy:rand(-150,60),c,t:.22,max:.22});
+  }
+  return r;
+};
+/* shape shifting: a clear transformation, and a hint until you have used it */
+const _shift8=shift;
+shift=function(f){
+  const ok=_shift8(f);if(!ok)return ok;
+  G.shifted=1;const P=G.p,c=f?ABILITIES[FORMS[f].attack].color:CLASSES.druid.color;
+  G.fx.push({type:'flash',x:P.x,y:P.y,r:95,c,t:.4,max:.4});ring(P.x,P.y,150,c);ring(P.x,P.y,90,'#ffffff');
+  G.shake=Math.max(G.shake,.25);text(P.x,P.y-52,(f?FORMS[f].name:'Caster')+' form',c,1);
+  return ok;
+};
+const _hud8=hudUpdate;
+hudUpdate=function(){
+  _hud8.apply(this,arguments);
+  $('forms').classList.toggle('hint',!!G&&G.p.cls==='druid'&&!G.shifted);
 };
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></body>

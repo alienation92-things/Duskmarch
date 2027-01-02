@@ -171,6 +171,7 @@ function render(){
   FXA=.55;
   for(const f of G.fx){
     const k=f.max?f.t/f.max:1;
+    if(drawFx(f,k,P))continue;
     if(f.type==='puff')disc(f.x,f.y,f.r*(1.2-k),f.c,k*.7),circle(f.x,f.y,f.r*(1.6-k),'#fff',2,k);
     else if(f.type==='ring')glow(f.x,f.y,f.r*1.1,f.c,k*.35),circle(f.x,f.y,f.r*(1-k*.6),f.c,2+5*k,k);
     else if(f.type==='flash'){disc(f.x,f.y,f.r,f.c,k*.35);glow(f.x,f.y,f.r*1.7,f.c,k)}

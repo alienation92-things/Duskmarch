@@ -238,7 +238,7 @@ function cast(id,o){
   if(o.shield&&A.type!=='shield')G.barrier=Math.max(G.barrier,o.shield);
   switch(o.type){
     case 'arc':{const e=nearest(P.x,P.y,o.r+60)[0];if(!e)return false;const a=Math.atan2(e.y-P.y,e.x-P.x);
-      const swing=(off)=>{G.fx.push({type:'slash',x:P.x,y:P.y,a:a+off,arc:o.arc,r:o.r,c:o.color,t:.18,max:.18});
+      const swing=(off)=>{G.fx.push({type:'slash',claw:id==='formCat',x:P.x,y:P.y,a:a+off,arc:o.arc,r:o.r,c:o.color,t:.18,max:.18});
         for(const v of near(P.x,P.y,o.r)){let d=Math.atan2(v.y-P.y,v.x-P.x)-a-off;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)<=o.arc/2)hit(v,o.dmg,tg,{...status,knock:10});if(o.lifesteal)heal(.4)}};
       swing(0);if(P.hero&&id==='cleave')swing(Math.PI);return true}
     case 'shield':G.barrier=Math.max(G.barrier,o.shield*(1+st('healing')));ring(P.x,P.y,46,o.color);return true;
