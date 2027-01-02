@@ -2699,7 +2699,7 @@ function visitors(dt){
     if(gift==='gold')G.gold+=150;else if(gift==='heal'){add(G.boons,{hpPct:.08});recalc();heal(P.max)}else if(gift==='rune')offerRune();else G.chest=(G.chest||0)+1;
     G.banner={s:'The traveler repays you: '+{gold:'150 gold',heal:'vigor',rune:'a rune',chest:'a chest'}[gift],t:3};
   }else{
-    spawnEnemy('knight',true);const e=G.enemies[G.enemies.length-1];Object.assign(e,{duel:1,x:v.x,y:v.y});e.hp=e.max=e.max*1.8;e.dmg*=1.2;e.r*=1.2;G.banner={s:'The duel begins',t:2.5};
+    startDuel(v);const e=G.enemies[G.enemies.length-1];e.hp=e.max=e.max*1.8;e.dmg*=1.2;e.r*=1.2;G.banner={s:'The duel begins',t:2.5};
   }
 }
 
@@ -3108,6 +3108,28 @@ update=function(dt,mx,my){
   _update5(dt,mx,my);
   if(G.banner&&MINOR.test(G.banner.s))G.banner=G.keepB&&G.keepB.t>0?G.keepB:null;else G.keepB=G.banner;
 };
+
+/* the duel opens an arena: the knight steps in from a distance and waits before attacking */
+const DUEL_GAP=260,DUEL_ARENA=320,DUEL_WIND=2;
+function startDuel(v){
+  const P=G.p,y=P.y+(Math.random()<.5?-DUEL_GAP:DUEL_GAP);
+  for(const m of G.enemies){
+    if(m.boss||m.nem||m.goblin||m.dead)continue;
+    const dx=m.x-P.x,dy=m.y-P.y,d=Math.hypot(dx,dy)||1;
+    if(d<DUEL_ARENA){m.x=P.x+dx/d*DUEL_ARENA;m.y=P.y+dy/d*DUEL_ARENA}
+  }
+  spawnEnemy('knight',true);const e=G.enemies[G.enemies.length-1];
+  if(e.affix==='Blinking'||e.affix==='Swift'){if(e.affix==='Swift')e.spd/=1.5;e.affix='Shielded';e.shield=e.hp*.5}
+  Object.assign(e,{duel:1,x:P.x,y,wind:DUEL_WIND,wx:P.x,wy:y});
+  ring(P.x,P.y,DUEL_ARENA,'#c0485a');ring(e.x,e.y,90,'#c0485a');
+}
+const _update6=update;
+update=function(dt,mx,my){
+  _update6(dt,mx,my);
+  if(G)for(const e of G.enemies)if(e.wind>0){e.wind-=dt;e.x=e.wx;e.y=e.wy}
+};
+const _hurt6=hurt;
+hurt=function(d,src){if(src&&src.wind>0)return;return _hurt6.apply(this,arguments)};
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></body>
 </html>
